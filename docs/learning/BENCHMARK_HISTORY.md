@@ -937,3 +937,7 @@ No new native performance comparison. The source change removes the floating con
 ## Autonomous desktop engineering checkpoint
 
 Four-second host sample and a synthetic file-backed Capture run are documented in the current evidence index. No foreground, minimized or GPU comparison was performed. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2
+
+Boot command duration and model load time were not measured. Unit tests use synthetic pressure and fixture Ollama responses; they establish control flow, not model startup latency, allocated RAM, or physical zero-RAM behavior. The pre-shutdown hook timeout is configured at 2.5 seconds.

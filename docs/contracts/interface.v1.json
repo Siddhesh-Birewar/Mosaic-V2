@@ -821,7 +821,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 432
+      "source_line": 454
     },
     {
       "access": "owner_bearer",
@@ -831,7 +831,7 @@
       "path": "/desktop/actions/applications",
       "response_model": false,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 437
+      "source_line": 459
     },
     {
       "access": "owner_bearer",
@@ -841,27 +841,27 @@
       "path": "/desktop/actions/decision",
       "response_model": true,
       "source": "backend/app/api/desktop_actions.py",
-      "source_line": 332
+      "source_line": 354
     },
     {
       "access": "owner_bearer",
-      "function": "status",
+      "function": "desktop_power_status",
       "literal_return_shapes": [],
       "method": "GET",
       "path": "/desktop/power",
-      "response_model": false,
+      "response_model": true,
       "source": "backend/app/api/power.py",
-      "source_line": 13
+      "source_line": 219
     },
     {
       "access": "owner_bearer",
-      "function": "stop",
+      "function": "desktop_power_stop",
       "literal_return_shapes": [],
       "method": "POST",
       "path": "/desktop/power/stop",
-      "response_model": false,
+      "response_model": true,
       "source": "backend/app/api/power.py",
-      "source_line": 15
+      "source_line": 224
     },
     {
       "access": "owner_bearer",
@@ -1818,6 +1818,36 @@
     },
     {
       "access": "owner_bearer",
+      "function": "boot",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/power/boot",
+      "response_model": true,
+      "source": "backend/app/api/power.py",
+      "source_line": 229
+    },
+    {
+      "access": "owner_bearer",
+      "function": "shutdown",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/power/shutdown",
+      "response_model": true,
+      "source": "backend/app/api/power.py",
+      "source_line": 242
+    },
+    {
+      "access": "owner_bearer",
+      "function": "sleep",
+      "literal_return_shapes": [],
+      "method": "POST",
+      "path": "/power/sleep",
+      "response_model": true,
+      "source": "backend/app/api/power.py",
+      "source_line": 234
+    },
+    {
+      "access": "owner_bearer",
       "function": "list_calendar_events",
       "literal_return_shapes": [
         {
@@ -2368,7 +2398,7 @@
     "backend/app/api/automation.py": "bd5259322f66fa82d619d08c62492f42b062ef0cc81d56ccebf38e8713d7d5d2",
     "backend/app/api/capture_notes.py": "91a59a3d78264833a66837b2fef6b0394ff4cbe5742d8e095ef817da5bc8af05",
     "backend/app/api/capture_recovery.py": "958fc801a13b946777bed976df593112bf633d23eaac859e06ce6a8d859a016f",
-    "backend/app/api/desktop_actions.py": "b1dd8b472037b8afee081a492613dc0825311312e63cd4ace7324ee312028c93",
+    "backend/app/api/desktop_actions.py": "a459d65587e10ad03c25ce326b8df5ff96d4c1dcddb1505540176b1eeb47063c",
     "backend/app/api/guest.py": "24cbabbff8210f653728028861036e10d8d1f352a1fa20b2057361a2e23f54c3",
     "backend/app/api/health.py": "41d869907db0d86433fd0a33b23b435c88db54a3e24b54ccbbaf0557bdaca5ef",
     "backend/app/api/intelligence.py": "873e50a69d4a5ca56e3f6a12c58d9acfb4941118cab7a8587c875725e66b1dee",
@@ -2379,7 +2409,7 @@
     "backend/app/api/personal_data.py": "8cfb5cf941aa1adabf4c4ebf7216b8096cc5545edc3e3ccca1e24b238a36ade8",
     "backend/app/api/personal_library.py": "1c3e5a5308523457898cbb4da282b23cf7b6a8d4ab28e1d2f65a8645c51a8d2b",
     "backend/app/api/plugins.py": "2602ce15492b3f672e1d489e067d9283a725d087a0542e79a4e1efb9a5f432ee",
-    "backend/app/api/power.py": "dfdc6132a36a9c6ba36a51113f9d4b03bf856f41ca144e1efe74e3fdb738358a",
+    "backend/app/api/power.py": "a837ed08489926dd32cc6ec364dd0792cb04b5dc6ded2eab46ebb0fee308a290",
     "backend/app/api/projects.py": "fc3e6aaeafb55be868686f23e725e655f61e39f4feeab277d5ad250dab979712",
     "backend/app/api/shortcuts.py": "c32bc7911d1c234734d4b6f25c187c3f002b412bb3b11f72463e9277b9ef4c37",
     "backend/app/api/text_notes.py": "b24a1e543415e152c3c9977be03567b9d3bc4e6143ce189c7e8b1737fc93c5dc",
@@ -2390,7 +2420,7 @@
     "backend/app/personal/__init__.py": "190f102c26b3dcfb1e68e14d4bfe67eb4976c636323fd677aa4eb89c3d38440b",
     "backend/app/personal/calendar_events.py": "a3a97d38ab5ea1591b447d8c9f14236ef51a70936508981e62c43eb16ef8f679",
     "backend/app/personal/capture_recovery.py": "8a378aba23cf182f6bd6cfe37034f9c5d89d49812d577283e45c8a8dcd0595b3",
-    "backend/app/personal/command_aliases.py": "aaa138a8b3e6a2336281a39a6673c32b1f49939cbf4c3258497a633ee7ccdcb7",
+    "backend/app/personal/command_aliases.py": "e27003d7e468460a23c5f481b6a9b4234befce5dd2f52ca00d37632e1eab7e45",
     "backend/app/personal/commands.py": "9335918c072cbd37805f9193d9fde4844b7b8b494f2e7b938523bd1b31548c2d",
     "backend/app/personal/contracts.py": "cbb7843268aa245a24ae6800560e21f4e01c3fdd365e31e39fba7b24ced8c21f",
     "backend/app/personal/knowledge_commands.py": "3e82e1774f0a97cd997f60fa346d2579e7c1cac16f586a27d4d6bcf30ba89d60",
@@ -2401,7 +2431,7 @@
     "backend/app/personal/shortcuts.py": "db730682ce5475316078036fb699d14261790fc5bb98c156d3095abadbf7af1e",
     "backend/app/personal/tasks.py": "55d821a9a1c7965f51a78132b73c0514b8f10f154f2931a04c4f4b628220dd6b",
     "backend/app/personal/text_notes.py": "6ec0e3dd8703d1307a7632f2b52a7652ee9da221c010d6d326318c3b243c7ab2",
-    "backend/app/resources.py": "5652fac7f319b7bcb60d9fbc13e9806578ab0e29df6061ff990b6c808da9e382",
+    "backend/app/resources.py": "5661e5a1260f5e55bdc5ba5196607802d6e0a2e2976301ba12d35a1778d7daac",
     "backend/app/schemas.py": "855016c253c5fb209719f233df4002a5cb0ec62c2b9da32df6dc7f69f9121509",
     "backend/app/security/auth.py": "7d3ef865aceb285ad0ce79d60338896a082ae0a50426179a8ad7d295ab9d8b79",
     "backend/app/security/http_boundary.py": "307194f55df777731c0f923bdd6291389e90b926093cd2a90197790a86db79ea",

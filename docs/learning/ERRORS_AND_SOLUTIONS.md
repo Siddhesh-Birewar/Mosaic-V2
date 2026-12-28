@@ -735,3 +735,7 @@ The floating controls wrapper had an almost opaque CSS background above a transp
 ## Autonomous desktop engineering checkpoint
 
 Native screenshot capture failed at host authorization. The file-backed lecture reached the final frame and reproduced a Whisper homophone on the final clip. A narrow vocabulary hint corrected the same clip. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2 verification findings
+
+The initial fixture run found that `CancellableMutex` is an acquire/release wrapper, not an async context manager; `ResourceManager.evict_models` now releases it in `finally`, including cancellation. The first full backend run also detected that replacing `api/power.py` had removed `/desktop/power`; the existing ToolExecutor-backed routes were restored in a separate router. These were implementation/test findings, not runtime Ollama failures.

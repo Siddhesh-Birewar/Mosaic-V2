@@ -1,5 +1,11 @@
 # Changelog
 
+## MOSAIC v2 Phase 1A-2
+
+- Add exact deterministic boot, sleep, and quit command intents with authenticated `/power/*` lifecycle routes.
+- Add admitted Slot A prewarm, optional pressure-gated Slot B prewarm, task cancellation, SQLite WAL checkpoint, bounded shutdown hooks, configured-model eviction, and worker cleanup receipts.
+- Preserve the existing ToolExecutor-backed `/desktop/power` controls.
+
 ## MOSAIC v2 Phase 1A-1
 
 - Set the locked four-model Qwen/OCR stack and memory estimates as runtime defaults.

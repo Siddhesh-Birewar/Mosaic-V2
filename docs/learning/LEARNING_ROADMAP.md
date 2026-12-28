@@ -432,3 +432,7 @@ Trace a floating Chat action through the existing shared Chat state. Compare the
 ## Autonomous desktop engineering checkpoint
 
 Follow the Calendar event from its local date editor through the fixed private transport and revision-checked SQLite mutation. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2
+
+Trace exact command normalization in [`route_intent`](../../backend/app/desktop_actions.py), then follow `PowerLifecycle` through resource admission, SQLite checkpoint, bounded hooks, Ollama eviction, and worker cleanup. Rebuild the fixture suite without contacting Ollama or opening a microphone. Phase 1A-3 SQLCipher wiring is still separate.

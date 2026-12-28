@@ -676,3 +676,7 @@ Use `npm run typecheck` and `npm run test:integration` from `frontend/particle-p
 ## Autonomous desktop engineering checkpoint
 
 Use [the normal launcher and alternate disposable profile](../integration/FINAL_ENGINEERING.md#safe-native-review). Run the Calendar and supervisor fixtures before adjusting either permission boundary. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 lifecycle routes
+
+Use the authenticated local owner token with `POST /power/boot` and JSON `{"warm_heavy": false}`; optional heavy prewarm must be explicitly set true. `POST /power/sleep` accepts `{"include_pinned": false}`. `POST /power/shutdown` requests cleanup and returns a receipt for the native shell. Exact desktop commands route through [`route_intent`](../../backend/app/desktop_actions.py). Do not use these fixture tests to infer physical zero-RAM timing.

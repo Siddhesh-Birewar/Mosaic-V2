@@ -609,3 +609,7 @@ Keep the transparent native host and one mounted renderer. Collapse only the flo
 ## Autonomous desktop engineering checkpoint
 
 Use the existing database and private productivity scope for Calendar. Preserve the native origin allowlist by selecting one fixed pair per authorized inspection launch. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2 · lifecycle boundary
+
+Use one `PowerLifecycle` service for both explicit authenticated API routes and exact desktop command intents. Keep model loading behind `ResourceManager` admission, use configured Ollama model names only during shutdown, preserve existing ToolExecutor-backed display power routes, and return a receipt instead of terminating the process before Phase 1B can coordinate the native UI. A request-task registry provides owner shutdown cancellation; a short registered async hook is bounded to 2.5 seconds.

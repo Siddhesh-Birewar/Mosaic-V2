@@ -1,5 +1,19 @@
 # Project state
 
+## MOSAIC v2 Phase 1A-2 — deterministic boot, sleep, and shutdown
+
+The lifecycle implementation adds exact no-inference command routes, authenticated
+`/power/boot`, `/power/sleep`, and `/power/shutdown`, Slot A admission/prewarm,
+explicitly requested heavy prewarm, model eviction gating, request and automation
+cancellation, SQLite WAL checkpointing, a 2.5-second optional flush hook, and
+cleanup receipts. Existing ToolExecutor-backed `/desktop/power` endpoints remain.
+Verification: backend **950 passed, 2 deselected, 0 failed**; contract **1.0.3,
+130 paths and 170 operations**; frontend TypeScript passed and **162 unit tests
+passed**; Rust check passed and **10 tests passed**. Backend reported two
+deprecation warnings. Model loading, physical RAM reclamation, device cleanup on
+hardware, and process exit were not measured; UI exit coordination remains Phase
+1B, and SQLCipher wiring remains Phase 1A-3.
+
 ## MOSAIC v2 Phase 1A-1 — model stack and Slot A/B governor
 
 Runtime environment defaults now target `qwen3:1.7b` in pinned Slot A and

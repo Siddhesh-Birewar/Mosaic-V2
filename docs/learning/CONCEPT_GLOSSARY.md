@@ -605,3 +605,9 @@ A hotkey event identifies the requested native chord. A microphone lease identif
 ## Autonomous desktop engineering checkpoint
 
 **Deletion marker** is a persisted indication that a record was deleted. **Revision conflict** means a write used an older version than the stored record. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## Lifecycle terms
+
+- **Prewarm:** ask the local model service to load a configured model with an empty prompt and explicit retention; it is not a user inference.
+- **WAL checkpoint:** ask SQLite to copy committed write-ahead-log pages into the database before shutdown.
+- **Shutdown receipt:** structured cleanup evidence returned to the caller; the OS process exit remains a Phase 1B responsibility.

@@ -1054,3 +1054,7 @@ At `ba1168b`, the native host already used transparency. The refinement removed 
 ## Autonomous desktop engineering checkpoint
 
 At `5efeb4d`, a collapsed Home nav click landed in the wrong workspace and Home hid a completed command. Verified in a production browser, then removed the hover resize and routed Home submissions to Chat. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2 · deterministic lifecycle
+
+Current work adds exact boot, sleep, and quit intents, authenticated `/power/*` routes, and a shared lifecycle orchestrator in [`api/power.py`](../../backend/app/api/power.py). The first full backend run caught removal of the existing `/desktop/power` display routes during the router replacement; those routes were restored and their existing product-action tests passed again. A fixture-backed lifecycle test checks that shutdown cancels another request task, checkpoints committed SQLite data, avoids evicting an unmanaged model, and invokes Capture, wake, neural, and display cleanup. Verification totals are recorded after the final full matrix.

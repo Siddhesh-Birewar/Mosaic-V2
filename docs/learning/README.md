@@ -240,3 +240,7 @@ The [I03 guide](phases/I03_VOICE.md) now traces the restricted native sentence e
 
 
 [Independent product-controls guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md) covers desktop text Notes, persisted typed shortcuts, owned keep-awake control and safe acknowledgment retry, with physical gates open.
+
+## MOSAIC v2 Phase 1A-2
+
+[Phase 1A-2: deterministic boot, sleep, and shutdown](phases/MOSAIC_V2_PHASE_1A2.md) documents the current lifecycle implementation and its verification evidence. SQLCipher integration remains Phase 1A-3.

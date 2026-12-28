@@ -8,6 +8,12 @@ the exclusive heavy slot. `/health/resources` reports current residency and
 pressure for the Phase 1B shell. Model estimates are admission inputs, not
 measured hardware use.
 
+The deterministic lifecycle API provides authenticated `POST /power/boot`,
+`POST /power/sleep`, and `POST /power/shutdown` operations. Boot pins the fast
+model after resource admission; the heavy model is prewarmed only when explicitly
+requested. Shutdown returns a cleanup receipt for the native shell; process exit
+and UI wiring remain Phase 1B work. See the [Phase 1A-2 guide](docs/learning/phases/MOSAIC_V2_PHASE_1A2.md).
+
 Local Calendar events support creation, editing, weekly navigation and confirmed deletion. Sending from the Home composer opens Chat so the response stays visible. [Current desktop verification](docs/integration/FINAL_ENGINEERING.md).
 
 **Obsidian Cobalt** uses neutral glass and cobalt highlights. In the floating assistant, hover or Tab to the controls and choose **Chat** to show the composer. [Preview with disposable data](docs/integration/OBSIDIAN_COBALT.md).

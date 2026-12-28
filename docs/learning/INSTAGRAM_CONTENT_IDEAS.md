@@ -485,3 +485,7 @@ With authorized synthetic content, film the orb over a bright wallpaper and demo
 ## Autonomous desktop engineering checkpoint
 
 Demonstrate the offline browser returning real memory and opening a synthetic Capture note. Use a new approved native recording for any on-desktop clip. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2
+
+Show a fixture-only lifecycle diagram: command normalization → ResourceManager admission → Slot A pin → optional Slot B deferral → checkpoint and bounded teardown receipt. Clearly label all latency and RAM claims as unmeasured; do not capture private screen, audio, or database contents.

@@ -487,3 +487,9 @@ Use CSS alpha fills, focus-within, reduced-motion media queries and React inert 
 ## Autonomous desktop engineering checkpoint
 
 SQLite schema 10 adds the indexed event collection. FastAPI receives offset-aware dates. The frontend renders local week ranges and exposes the local timezone. [Phase guide](phases/INDEPENDENT_PRODUCT_CONTROLS.md#autonomous-desktop-engineering-checkpoint).
+
+## MOSAIC v2 Phase 1A-2 additions
+
+- `asyncio` task cancellation and timeouts: [RequestTaskRegistry](../../backend/app/main.py) and [`PowerLifecycle`](../../backend/app/api/power.py).
+- Ollama `/api/generate` with an empty prompt sets model residency for boot; `/api/ps` plus `keep_alive: 0` is used for eviction in [`OllamaClient`](../../backend/app/models/ollama_client.py).
+- SQLite `PRAGMA wal_checkpoint(TRUNCATE)` runs under the existing connection lock through [`Database.checkpoint`](../../backend/app/database.py).

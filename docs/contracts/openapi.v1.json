@@ -83,6 +83,60 @@
         "title": "Archive",
         "type": "object"
       },
+      "BootReceipt": {
+        "properties": {
+          "deferred_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deferred Reason"
+          },
+          "memory_pressure": {
+            "title": "Memory Pressure",
+            "type": "string"
+          },
+          "slot_a": {
+            "$ref": "#/components/schemas/SlotReceipt"
+          },
+          "slot_b": {
+            "$ref": "#/components/schemas/SlotReceipt"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "slot_a",
+          "slot_b",
+          "memory_pressure",
+          "deferred_reason"
+        ],
+        "title": "BootReceipt",
+        "type": "object"
+      },
+      "BootRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "warm_heavy": {
+            "default": false,
+            "title": "Warm Heavy",
+            "type": "boolean"
+          }
+        },
+        "title": "BootRequest",
+        "type": "object"
+      },
       "CalendarEventCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2099,6 +2153,118 @@
           "tool_id"
         ],
         "title": "ShortcutInput",
+        "type": "object"
+      },
+      "ShutdownReceipt": {
+        "properties": {
+          "evicted_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evicted Models",
+            "type": "array"
+          },
+          "sqlite_checkpointed": {
+            "title": "Sqlite Checkpointed",
+            "type": "boolean"
+          },
+          "status": {
+            "const": "shutdown_requested",
+            "title": "Status",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "workers_reaped": {
+            "title": "Workers Reaped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "evicted_models",
+          "sqlite_checkpointed",
+          "workers_reaped",
+          "warnings"
+        ],
+        "title": "ShutdownReceipt",
+        "type": "object"
+      },
+      "SleepReceipt": {
+        "properties": {
+          "evicted_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evicted Models",
+            "type": "array"
+          },
+          "include_pinned": {
+            "title": "Include Pinned",
+            "type": "boolean"
+          },
+          "status": {
+            "const": "sleeping",
+            "title": "Status",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "include_pinned",
+          "evicted_models",
+          "warnings"
+        ],
+        "title": "SleepReceipt",
+        "type": "object"
+      },
+      "SleepRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "include_pinned": {
+            "default": false,
+            "title": "Include Pinned",
+            "type": "boolean"
+          }
+        },
+        "title": "SleepRequest",
+        "type": "object"
+      },
+      "SlotReceipt": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "state"
+        ],
+        "title": "SlotReceipt",
         "type": "object"
       },
       "SpeechRequest": {
@@ -5826,7 +5992,7 @@
     },
     "/desktop/power": {
       "get": {
-        "operationId": "status_desktop_power_get",
+        "operationId": "desktop_power_status_desktop_power_get",
         "parameters": [
           {
             "in": "header",
@@ -5849,7 +6015,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Desktop Power Status Desktop Power Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -5865,14 +6035,14 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Status",
+        "summary": "Desktop Power Status",
         "x-mosaic-runtime-access": "owner_bearer",
-        "x-mosaic-source": "backend/app/api/power.py:status"
+        "x-mosaic-source": "backend/app/api/power.py:desktop_power_status"
       }
     },
     "/desktop/power/stop": {
       "post": {
-        "operationId": "stop_desktop_power_stop_post",
+        "operationId": "desktop_power_stop_desktop_power_stop_post",
         "parameters": [
           {
             "in": "header",
@@ -5895,7 +6065,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Desktop Power Stop Desktop Power Stop Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -5911,9 +6085,9 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Stop",
+        "summary": "Desktop Power Stop",
         "x-mosaic-runtime-access": "owner_bearer",
-        "x-mosaic-source": "backend/app/api/power.py:stop"
+        "x-mosaic-source": "backend/app/api/power.py:desktop_power_stop"
       }
     },
     "/desktop/shortcuts": {
@@ -10238,6 +10412,170 @@
         "summary": "Register",
         "x-mosaic-runtime-access": "owner_bearer",
         "x-mosaic-source": "backend/app/api/plugins.py:register"
+      }
+    },
+    "/power/boot": {
+      "post": {
+        "operationId": "boot_power_boot_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BootRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BootReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Boot",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/power.py:boot"
+      }
+    },
+    "/power/shutdown": {
+      "post": {
+        "operationId": "shutdown_power_shutdown_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShutdownReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Shutdown",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/power.py:shutdown"
+      }
+    },
+    "/power/sleep": {
+      "post": {
+        "operationId": "sleep_power_sleep_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SleepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SleepReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sleep",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/power.py:sleep"
       }
     },
     "/productivity/calendar/events": {
