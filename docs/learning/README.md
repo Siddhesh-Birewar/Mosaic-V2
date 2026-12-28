@@ -1,5 +1,7 @@
 # Learn MOSAIC
 
+[Phase 1B-2](phases/MOSAIC_V2_PHASE_1B2.md) traces the typed shutdown bridge, guarded Tauri return/teardown and shared Orb lifecycle states. Physical M4 process and RAM acceptance remain open.
+
 [Phase 1B-1](phases/MOSAIC_V2_PHASE_1B1.md) documents five-view navigation, the desktop session power proxy, and typed Slot A/B telemetry. Synthetic verification and native acceptance are tracked separately.
 
 The [MOSAIC v2 Phase 1A-3 guide](phases/MOSAIC_V2_PHASE_1A3.md) follows

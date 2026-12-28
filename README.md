@@ -1,5 +1,15 @@
 # MOSAIC
 
+## Native quit and brain states
+
+The header’s **Quit (Free RAM)** action secures backend state before requesting
+native exit. Typed desktop-action shutdown receipts use the same bridge without
+submitting shutdown twice. Incomplete cleanup keeps the app open. Standalone
+browsers receive a manual-close notice. The floating Orb shows unloaded, booting,
+ready, pressure and shutdown states using the existing renderer. See the
+[Phase 1B-2 guide](docs/learning/phases/MOSAIC_V2_PHASE_1B2.md). Physical M4
+shutdown and memory acceptance remain pending.
+
 ## MOSAIC v2 daily workspace
 
 The desktop groups existing workspaces into Companion / Chat, Capture & Notes,

@@ -1,5 +1,9 @@
 # Concept glossary
 
+## MOSAIC v2 Phase 1B-2
+
+**Returning event loop:** Tauri `run_return` yields control so supervisor teardown can run. **Complete shutdown receipt:** typed status with checkpoint and worker cleanup confirmed and no warnings. **Brain lifecycle snapshot:** shared content-free slot/operation data used by the badge and Orb.
+
 ## MOSAIC v2 Phase 1B-1
 
 **Daily view:** a group of existing workspace IDs with secondary navigation. **Projected receipt:** only validated response fields returned to the browser. **Desktop session boundary:** the existing per-launch HttpOnly cookie check. **Unknown slot:** unavailable residency data, never presented as zero RAM.

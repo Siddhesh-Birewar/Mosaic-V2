@@ -1,5 +1,9 @@
 # Benchmark history
 
+## MOSAIC v2 Phase 1B-2
+
+No physical RAM, residual-process, shutdown-latency or acoustic measurement was performed. Deterministic guards and synthetic bridge tests do not prove literal zero host RAM. The 60 ms one-shot notice delay is configured behavior, not a benchmark.
+
 ## MOSAIC v2 Phase 1B-1
 
 No device, memory, inference or UI latency benchmark was run. Badge RAM is a backend estimate, not a new physical measurement. The first 169-test frontend pass is functional evidence. Native presentation and live power acceptance remain pending.

@@ -55,3 +55,30 @@ Reviewed conversation imports explicitly support database schemas 6 through 10.
 Schema 10 adds `personal_calendar_events` and its index without changing
 conversation data. Unknown future schemas remain rejected by
 [`conversation_plan`](../scripts/native/recovery.py).
+
+## Completed Milestones Ledger
+
+Implementation ledger; automated checks and physical acceptance are separate.
+
+| Slice | Implemented deliverables | Git/source evidence |
+|---|---|---|
+| Phase 0 | Public Schema-10 baseline, reviewed Schema-10 conversation recovery, locked decisions and Phases 0–8 roadmap | `2ad6501`, `dee4dfd`, `ac6635c`, `81f855f` |
+| Phase 1A-1 | Locked Qwen 3.5 four-model defaults and budgets; pinned Slot A, exclusive Slot B governor, pressure defense and telemetry | `b479fc4`, `1e19ddf` |
+| Phase 1A-2 | Deterministic admitted boot, sleep, shutdown cleanup and contract/test coverage | `eacfbb7`, `dc84114` |
+| Phase 1A-3 | Keyed SQLCipher persistence, native Keychain wiring, encrypted FTS5 and explicit backup-first plaintext migration | `c1db201`, `a7cc531` |
+| Phase 1B-1 | Five daily views, preserved secondary workspaces, protected power/resources proxy and live Slot A/B badge | `2849ac5`, `81d1ad5` |
+| Phase 1B-2 | Complete shutdown receipt → guarded Tauri clean-exit hook; returning event loop runs supervised teardown; five lightweight Orb lifecycle states | `f8a2e7c`; automated results below; physical M4 acceptance pending |
+
+**Automated evidence:** Phase 1A-3 and 1B-1 recorded 956 backend tests passed,
+contract 1.0.3 (130 paths/170 operations), frontend typecheck, 162 and 171
+frontend tests respectively, and 10 Rust tests. Phase 1B-1 also verified the
+production frontend build. Phase 1B-2 verified 956 backend tests passed (2 deselected), contract 1.0.3
+(130 paths/170 operations), production frontend build and TypeScript, 178 frontend
+tests passed, and Rust check plus 11 tests passed; zero final-suite failures. See the [Phase 1B-2 guide](learning/phases/MOSAIC_V2_PHASE_1B2.md).
+
+**Pending physical M4 acceptance:** actual native exit, supervisor/worker reaping,
+post-exit RAM, live Ollama eviction, Keychain access, owner database migration,
+visual lifecycle transitions, and physical voice/device behavior. No literal
+zero host RAM, measured model fit, signed production packaging, or completed
+physical Phase 1 acceptance is claimed by this ledger. Future Swift audio,
+NOCA/Freefall and mobile/sync decisions above remain planned work.

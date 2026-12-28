@@ -1,5 +1,9 @@
 # Errors and solutions
 
+## MOSAIC v2 Phase 1B-2
+
+Source inspection found cleanup placed after `Builder::run`; the installed Tauri source documents `run_return` for post-loop work. The new loop explicitly returns before existing child cleanup. The desktop proxy also dropped lifecycle fields; it now projects a validated shutdown receipt. These are source findings, not reproduced physical shutdown failures.
+
 ## MOSAIC v2 Phase 1B-1
 
 The proxy maps denied sessions, invalid operations, malformed upstream replies, timeouts and disconnected backends into content-free categories. Failed resource polling stops automatic retries until refresh or visibility/session change. No original user defect or native behavior is claimed reproduced in this slice.
@@ -755,3 +759,5 @@ Native screenshot capture failed at host authorization. The file-backed lecture 
 The initial fixture run found that `CancellableMutex` is an acquire/release wrapper, not an async context manager; `ResourceManager.evict_models` now releases it in `finally`, including cancellation. The first full backend run also detected that replacing `api/power.py` had removed `/desktop/power`; the existing ToolExecutor-backed routes were restored in a separate router. These were implementation/test findings, not runtime Ollama failures.
 
 Phase 1B-1 build correction: a polling cancellation edit accidentally duplicated a `const` declaration in the action handler. The production build rejected the syntax; the handler declaration was corrected before the final verification run. This was a source edit failure, not a native runtime failure.
+
+Phase 1B-2 source review also found that preserving power-operation notices could leave an old resource-unavailable notice after recovery. Successful telemetry now clears only the stale connection notice and keeps operation results visible; the frontend checks were rerun.

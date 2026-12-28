@@ -1,5 +1,9 @@
 # Development journal
 
+## MOSAIC v2 Phase 1B-2
+
+Baseline `81d1ad5` was clean. Source inspection found the desktop proxy discarded lifecycle receipts and the Tauri teardown followed a non-returning loop. Added receipt projection, native ACL/guard and `run_return`, then a shared lifecycle store and tests. Final checks passed backend 956 tests (2 deselected), contract 130 paths/170 operations, frontend build/typecheck and 178 tests, and Rust check with 11 tests. Physical exit remains unverified.
+
 ## MOSAIC v2 Phase 1B-1
 
 On baseline `a7cc531`, consolidated navigation, added closed request/response validation and the desktop-session proxy, then added the live badge and deterministic cases. The first frontend run passed 169 tests; final verification passed: backend 956 passed/2 deselected; contract 130 paths/170 operations; frontend build and TypeScript passed with 171 tests passed; Rust check and 10 tests passed (zero failures). Native visual and power behavior are unverified.

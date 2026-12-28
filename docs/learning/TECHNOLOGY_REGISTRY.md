@@ -1,5 +1,9 @@
 # Technology registry
 
+## MOSAIC v2 Phase 1B-2
+
+Reuse Tauri 2 command ACL generation and `App::run_return`, existing supervised Python/Next child lifecycle, React `useSyncExternalStore`, and the existing WebGL2/Canvas renderer. No new dependency or graphics context is added.
+
 ## MOSAIC v2 Phase 1B-1
 
 Reuse Next.js route handlers, the existing server cookie verifier, React hooks, AbortController and Node test runner. No dependency was added. [`BrainStatus`](../../frontend/particle-preview/components/brain-status.tsx) consumes content-free typed slot telemetry.

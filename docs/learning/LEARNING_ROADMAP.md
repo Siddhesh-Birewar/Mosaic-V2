@@ -1,5 +1,9 @@
 # Learning roadmap
 
+## MOSAIC v2 Phase 1B-2
+
+Trace the [Phase 1B-2 guide](phases/MOSAIC_V2_PHASE_1B2.md): typed receipt → fixed native bridge → guarded quit → returning event loop → existing supervisor cleanup. Then trace the shared slot snapshot into the existing Orb engine.
+
 ## MOSAIC v2 Phase 1B-1
 
 Study the [Phase 1B-1 guide](phases/MOSAIC_V2_PHASE_1B1.md), then trace each daily view to its original renderer and the browser power request through the server cookie boundary.

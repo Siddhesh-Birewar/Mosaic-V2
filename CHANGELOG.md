@@ -1,5 +1,11 @@
 # Changelog
 
+## MOSAIC v2 Phase 1B-2 — deterministic verification passed
+
+- Add a single guarded Tauri `request_clean_quit` command and use the returning event loop so existing supervisor stdin close, bounded wait and reap execute.
+- Preserve and validate desktop shutdown receipts; incomplete cleanup keeps the app open. Add an explicit Quit action and browser fallback.
+- Reuse badge telemetry for five Orb lifecycle states without another renderer or polling timer. Backend: 956 passed/2 deselected; contract verified; frontend build/typecheck and 178 tests passed; Rust check and 11 tests passed. Physical M4 acceptance remains open.
+
 ## MOSAIC v2 Phase 1B-1 — deterministic verification passed
 
 - Consolidate desktop navigation into five daily views with secondary workspace tabs.

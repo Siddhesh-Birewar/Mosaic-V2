@@ -1,5 +1,9 @@
 # Architecture decisions for learners
 
+## MOSAIC v2 Phase 1B-2
+
+Use one argument-free quit command with a WebView/URL/startup gate, and explicitly grant only that command to the fixed native origins. Keep the established supervisor shutdown and wait path. Preserve typed backend receipts rather than inferring success from reply text. Share the badge poll instead of starting Orb polling.
+
 ## MOSAIC v2 Phase 1B-1
 
 Retain workspace IDs and renderers; group only their navigation metadata. Keep the power dispatcher in a Next.js route with fixed backend paths, cookie authorization, bounded response reads, and projected receipts. Browser clients receive no bearer credentials. See the [guide](phases/MOSAIC_V2_PHASE_1B1.md).

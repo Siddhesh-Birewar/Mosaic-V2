@@ -1,5 +1,9 @@
 # Command reference
 
+## MOSAIC v2 Phase 1B-2
+
+From `Mosaic-v2`, run `pnpm --dir frontend/particle-preview build`, then frontend typecheck/unit tests, backend non-integration pytest, contract `--check`, and Cargo check/test in `src-tauri/`. No native app launch or live shutdown was used for these checks.
+
 ## MOSAIC v2 Phase 1B-1
 
 From `MOSAIC-v2`, run `pnpm --dir frontend/particle-preview build`, `pnpm --dir frontend/particle-preview typecheck`, and `pnpm --dir frontend/particle-preview test:integration`. These checks do not authorize launching the desktop or triggering live power operations. Full verification is recorded in the [guide](phases/MOSAIC_V2_PHASE_1B1.md).

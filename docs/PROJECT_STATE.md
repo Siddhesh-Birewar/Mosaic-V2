@@ -1,5 +1,25 @@
 # Project state
 
+## MOSAIC v2 Phase 1B-2 — deterministic checks passed; physical acceptance open
+
+A typed complete shutdown receipt invokes only `request_clean_quit`. The native
+command accepts no process or shell arguments, requires the main native WebView,
+its fixed URL and authenticated startup stage, and guards duplicate requests.
+The Tauri loop now uses `run_return`, returning to the existing supervisor stdin
+close, bounded child wait and reap. Tauri capability metadata grants only this
+command on the two existing localhost native origins. Header Quit submits
+`{ operation: "shutdown" }` through the protected proxy; desktop actions reuse
+the already-executed receipt. Incomplete checkpoint/worker/warning receipts keep
+MOSAIC open. Browser fallback never claims native exit.
+
+The Orb reuses badge telemetry through a shared store and the existing canvas
+engine, with unloaded, booting, ready, pressure and shutdown visual states.
+Full deterministic checks passed: backend 956 passed/2 deselected, contract
+1.0.3 verified 130 paths/170 operations, production frontend build and TypeScript
+passed, 178 frontend tests passed, Rust check and 11 tests passed; zero failures. No native app, owner data, model inference or physical RAM
+measurement was used. Zero residual process/model RAM is not yet physically
+verified. See the [learning guide](learning/phases/MOSAIC_V2_PHASE_1B2.md).
+
 ## MOSAIC v2 Phase 1B-1 — deterministic verification passed
 
 The frontend now groups all wired workspaces into five daily views. A fixed
