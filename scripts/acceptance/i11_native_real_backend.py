@@ -44,6 +44,10 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
     root = Path(env['MOSAIC_NATIVE_TEMP_ROOT']).resolve(strict=True)
     database = Path(env['MOSAIC_NATIVE_DB_PATH'])
     personal = env.get('MOSAIC_NATIVE_PERSONAL_DATA') == '1'
+    database_key = env.get('MOSAIC_DB_KEY', '')
+    if personal and not database_key:
+        from scripts.native.keychain import database_key as keychain_database_key
+        database_key = keychain_database_key().hex()
     if personal:
         if env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP') != '1' or database != personal_database(Path(pwd.getpwuid(os.getuid()).pw_dir)):
             raise ValueError('invalid_personal_storage')
@@ -71,6 +75,7 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         desktop_actions_enabled=env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
         capture_enabled=voice and env.get('MOSAIC_NATIVE_TRUSTED_DESKTOP')=='1',
         database_path=str(database),
+        database_key=database_key,
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,
         allowed_models=(MODEL, 'qwen3.5:9b') if personal else (MODEL,),

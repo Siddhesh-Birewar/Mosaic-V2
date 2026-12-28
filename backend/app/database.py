@@ -30,32 +30,66 @@ class DatabaseOwnershipError(RuntimeError):
     """Persistent startup could not obtain exclusive backend ownership."""
 
 
+class DatabaseKeyError(ValueError):
+    """A SQLCipher key is missing, invalid, or cannot open the database."""
+
+
+class DatabaseCorruptionError(ValueError):
+    """Persistent database content is not a readable SQLite database."""
+
+
 SCHEMA_VERSION = 10
 
 
 class Database:
     """One writable SQLite connection under an exclusive backend lease."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, key: str | bytes | None = None) -> None:
         self.path = str(path)
         self._lock = threading.RLock()
         self._lease: int | None = None
+        self.encrypted = self.path != ':memory:' and key not in (None, '', b'')
+        self._sqlcipher = None
+        key_hex = None
+        if self.encrypted:
+            if isinstance(key, bytes):
+                key_hex = key.hex() if len(key) == 32 else None
+            elif isinstance(key, str):
+                key_hex = key if len(key) == 64 and all(c in '0123456789abcdefABCDEF' for c in key) else None
+            if key_hex is None:
+                raise DatabaseKeyError('database_key_invalid')
         connection = None
         try:
             if self.path != ":memory:":
                 self.path = self._own_path(Path(self.path).expanduser())
-            connection = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
+            if self.encrypted:
+                try:
+                    from sqlcipher3 import dbapi2 as sqlcipher
+                except ImportError:
+                    raise DatabaseKeyError('sqlcipher_unavailable') from None
+                self._sqlcipher = sqlcipher
+                connection = sqlcipher.connect(self.path, timeout=10, check_same_thread=False)
+                connection.execute(f'PRAGMA key = "x\'{key_hex}\'"')
+            else:
+                connection = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
             self.connection = connection
-            self.connection.row_factory = sqlite3.Row
+            self.connection.row_factory = self._sqlcipher.Row if self._sqlcipher is not None else sqlite3.Row
+            if self.path != ':memory:':
+                mode = self.connection.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+                if str(mode).casefold() != 'wal':
+                    raise DatabaseCorruptionError('database_wal_unavailable')
             self.connection.execute("PRAGMA foreign_keys = ON")
             self.connection.execute("PRAGMA busy_timeout = 10000")
             self.migrate()
-        except BaseException:
+        except BaseException as exc:
             try:
                 if connection is not None:
                     connection.close()
             finally:
                 self._release()
+            cipher_error = self._sqlcipher is not None and isinstance(exc, self._sqlcipher.Error)
+            if cipher_error:
+                raise DatabaseKeyError('database_key_invalid_or_file_corrupt') from None
             raise
 
     def _own_path(self, location: Path) -> str:
@@ -243,4 +277,5 @@ class Database:
             return bool(result and result[0] == 0)
 
 
-__all__ = ["Database", "DatabaseOwnershipError", "default_database_path"]
+__all__ = ["Database", "DatabaseOwnershipError", "DatabaseKeyError",
+           "DatabaseCorruptionError", "default_database_path"]

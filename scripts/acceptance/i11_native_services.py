@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'backend'))
 from scripts.native.personal_path import personal_database
 from scripts.native.recovery import snapshot
+from scripts.native.keychain import database_key
 FRONTEND = ROOT / 'frontend' / 'particle-preview'
 NODE = Path('/opt/homebrew/bin/node')
 BACKEND_PORT = 18082
@@ -181,14 +182,15 @@ def main(mode: str = 'fixture') -> int:
             data.mkdir(mode=0o700)
             try:
                 personal_path = personal_database(Path(pwd.getpwuid(os.getuid()).pw_dir), create=True) if personal else None
+                personal_key = database_key() if personal else None
                 if personal_path is not None and personal_path.exists():
                     backups = personal_path.parent / 'backups'
                     if not backups.exists() and not backups.is_symlink():
                         backups.mkdir(mode=0o700)
                     # Snapshot committed SQLite/WAL data before backend migrations.
                     # Invalid/unwritable storage fails startup; never substitute temp.
-                    snapshot(personal_path, backups / ('launch-' + secrets.token_hex(12) + '.sqlite3'))
-            except (OSError, ValueError, sqlite3.Error):
+                    snapshot(personal_path, backups / ('launch-' + secrets.token_hex(12) + '.sqlite3'), personal_key)
+            except (OSError, ValueError, RuntimeError, sqlite3.Error):
                 print('STARTUP_FAILED personal_storage_invalid', flush=True)
                 return 1
             token = secrets.token_hex(40)
@@ -221,6 +223,8 @@ def main(mode: str = 'fixture') -> int:
                         'MOSAIC_NATIVE_TEMP_ROOT': temp,
                         'MOSAIC_NATIVE_DB_PATH': str(personal_path or data / 'mosaic.sqlite3'),
                     })
+                    if personal_key is not None:
+                        backend_env['MOSAIC_DB_KEY'] = personal_key.hex()
                 else:
                     backend_env['MOSAIC_I01_FIXTURE_TOKEN'] = token
                 backend_module = ('scripts.acceptance.i11_native_real_backend:app' if mode == 'real'

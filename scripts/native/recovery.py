@@ -17,8 +17,8 @@ TABLES = ('notes', 'conversations', 'conversation_messages', 'personal_tasks',
           'memories', 'personal_note_revisions')
 
 
-def inspect_database(path: Path) -> dict:
-    with readonly(path) as connection:
+def inspect_database(path: Path, key: str | bytes | None = None) -> dict:
+    with readonly(path, key) as connection:
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         return {'schema': connection.execute('PRAGMA user_version').fetchone()[0],
                 'integrity': connection.execute('PRAGMA integrity_check').fetchone()[0] == 'ok',
@@ -27,12 +27,20 @@ def inspect_database(path: Path) -> dict:
 
 
 @contextmanager
-def readonly(path: Path) -> Iterator[sqlite3.Connection]:
+def readonly(path: Path, key: str | bytes | None = None) -> Iterator[sqlite3.Connection]:
     path = Path(path).absolute()
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
         raise ValueError('unsafe_recovery_source')
-    connection = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=5)
+    if key:
+        key_hex = key.hex() if isinstance(key, bytes) and len(key) == 32 else key
+        if not isinstance(key_hex, str) or len(key_hex) != 64 or any(c not in '0123456789abcdefABCDEF' for c in key_hex):
+            raise ValueError('invalid_database_key')
+        from sqlcipher3 import dbapi2
+        connection = dbapi2.connect(path.as_uri() + '?mode=ro', uri=True, timeout=5)
+        connection.execute(f'PRAGMA key = "x\'{key_hex}\'"')
+    else:
+        connection = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=5)
     connection.execute('PRAGMA query_only=ON')
     try:
         yield connection
@@ -40,23 +48,29 @@ def readonly(path: Path) -> Iterator[sqlite3.Connection]:
         connection.close()
 
 
-def snapshot(source: Path, destination: Path) -> dict:
+def snapshot(source: Path, destination: Path, key: str | bytes | None = None) -> dict:
     """SQLite backup includes committed WAL data; O_EXCL forbids replacement."""
     destination = Path(destination).absolute()
     parent = destination.parent
     info = parent.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError('private_recovery_directory_required')
-    with readonly(source) as original:
+    with readonly(source, key) as original:
         fd = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
         os.close(fd)
         try:
-            copy = sqlite3.connect(destination)
+            if key:
+                from sqlcipher3 import dbapi2
+                copy = dbapi2.connect(destination)
+                key_hex = key.hex() if isinstance(key, bytes) else key
+                copy.execute(f'PRAGMA key = "x\'{key_hex}\'"')
+            else:
+                copy = sqlite3.connect(destination)
             try:
                 original.backup(copy)
             finally:
                 copy.close()
-            result = inspect_database(destination)
+            result = inspect_database(destination, key)
             if not result['integrity']:
                 raise ValueError('invalid_recovery_snapshot')
             return result

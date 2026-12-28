@@ -125,7 +125,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         plugin_secrets = [value for server in servers.values() for value in server.environment().values()]
         app.state.policy = ApplicationPolicy(config.api_token, config.guest_api_token, config.github_token, *plugin_secrets)
         async with AsyncExitStack() as cleanup:
-            app.state.database = Database(config.database_path)
+            app.state.database = Database(config.database_path, config.database_key or None)
             cleanup.callback(app.state.database.close)
             app.state.conversations = ConversationStore(app.state.database)
             app.state.inference_lock = PriorityInferenceLock()

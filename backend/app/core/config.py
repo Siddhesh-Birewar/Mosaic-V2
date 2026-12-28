@@ -73,6 +73,7 @@ class Settings:
     whisper_executable: str = ""
     whisper_model: str = ""
     database_path: str = ":memory:"
+    database_key: str = field(default='', repr=False)
     allowed_roots: tuple[str, ...] = ()
     allowed_applications: tuple[str, ...] = (
         "Visual Studio Code", "Finder", "Calculator", "Notes", "Safari", "Google Chrome"
@@ -97,6 +98,9 @@ class Settings:
     model_profiles: Mapping[str, ModelRuntimeProfile] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if self.database_key and (len(self.database_key) != 64 or
+                                  any(character not in '0123456789abcdefABCDEF' for character in self.database_key)):
+            raise ValueError('MOSAIC_DB_KEY must be 32 bytes encoded as 64 hexadecimal characters')
         local_model_name(self.ocr_model)
         if not isinstance(self.model_profiles, Mapping) or len(self.model_profiles) > 64:
             raise ValueError("Invalid model runtime profile map")
@@ -142,6 +146,13 @@ class Settings:
             raise ValueError("Invalid neural voice lifecycle limits")
         if min_available_mb < 1:
             raise ValueError("MOSAIC_NEURAL_MIN_AVAILABLE_MB must be positive")
+        database_key = os.getenv('MOSAIC_DB_KEY', '')
+        if not database_key and os.getenv('MOSAIC_NATIVE_PERSONAL_DATA') == '1':
+            try:
+                from scripts.native.keychain import database_key as keychain_database_key
+                database_key = keychain_database_key().hex()
+            except (ImportError, RuntimeError, OSError, ValueError):
+                raise ValueError('native_database_key_unavailable') from None
         return cls(
             resources=ResourceBudgets.from_env(os.environ),
             automation_enabled=os.getenv('MOSAIC_AUTOMATION_ENABLED','1')=='1',
@@ -177,6 +188,7 @@ class Settings:
             api_token=os.getenv("MOSAIC_API_TOKEN", ""),
             guest_api_token=os.getenv("MOSAIC_GUEST_API_TOKEN", ""),
             database_path=os.getenv("MOSAIC_DB_PATH", "").strip() or str(default_database_path()),
+            database_key=database_key,
             allowed_roots=allowed_roots,
             allowed_applications=allowed_applications,
             audit_capacity=int(os.getenv("MOSAIC_AUDIT_CAPACITY", "500")),
