@@ -1,5 +1,9 @@
 # Development journal
 
+## MOSAIC v2 Phase 1B-1
+
+On baseline `a7cc531`, consolidated navigation, added closed request/response validation and the desktop-session proxy, then added the live badge and deterministic cases. The first frontend run passed 169 tests; final verification passed: backend 956 passed/2 deselected; contract 130 paths/170 operations; frontend build and TypeScript passed with 171 tests passed; Rust check and 10 tests passed (zero failures). Native visual and power behavior are unverified.
+
 ## MOSAIC v2 Phase 1A-3 — deterministic verification
 
 Added optional SQLCipher connection selection, a separate native database key

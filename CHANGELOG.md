@@ -1,5 +1,12 @@
 # Changelog
 
+## MOSAIC v2 Phase 1B-1 — deterministic verification passed
+
+- Consolidate desktop navigation into five daily views with secondary workspace tabs.
+- Add a desktop-cookie-protected, closed power/resources proxy and a live Slot A/B header badge with pressure messages.
+- Verification: backend 956 passed/2 deselected, contract 130 paths/170 operations, frontend build and TypeScript passed with 171 tests passed, Rust check and 10 tests passed; zero failures. Native visual and live power acceptance are pending.
+- Preserve wired workspaces; native process exit and Orb lifecycle animation remain Phase 1B-2 work.
+
 ## MOSAIC v2 Phase 1A-3
 
 - Add optional SQLCipher persistence, native Keychain key retrieval, encrypted native recovery snapshots, and a timestamped-backup migration helper.

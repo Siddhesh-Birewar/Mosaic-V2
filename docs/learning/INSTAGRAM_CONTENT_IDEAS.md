@@ -1,5 +1,9 @@
 # Instagram content ideas
 
+## MOSAIC v2 Phase 1B-1
+
+Show synthetic pinned/idle/unknown slot states and warning/critical banners. Explain the fixed proxy allowlist with fake credentials, and demonstrate the five workspace groups. Label this fixture evidence; do not show owner data, cookies, bearer credentials or imply native acceptance.
+
 ## Phase 1A-3 safe teaching idea
 
 Use disposable synthetic records to show plaintext bytes becoming unreadable,

@@ -1,5 +1,9 @@
 # Architecture decisions for learners
 
+## MOSAIC v2 Phase 1B-1
+
+Retain workspace IDs and renderers; group only their navigation metadata. Keep the power dispatcher in a Next.js route with fixed backend paths, cookie authorization, bounded response reads, and projected receipts. Browser clients receive no bearer credentials. See the [guide](phases/MOSAIC_V2_PHASE_1B1.md).
+
 ## MOSAIC v2 Phase 1A-3 — encryption boundary
 
 `Database` uses SQLCipher only for persistent databases given a 32-byte key;

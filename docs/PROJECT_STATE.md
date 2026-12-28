@@ -1,5 +1,23 @@
 # Project state
 
+## MOSAIC v2 Phase 1B-1 — deterministic verification passed
+
+The frontend now groups all wired workspaces into five daily views. A fixed
+`/api/power/operation` POST proxy authenticates the existing HttpOnly native
+session and dispatches only resources, boot, sleep and shutdown to fixed backend
+paths. It validates request options and projects typed responses, dropping unknown
+fields. Bearer credentials remain on the server. The header polls Slot A/B state
+only in a live connected personal session; it pauses on hidden documents and
+unavailability, aborts stale requests, and offers an explicit refresh. Boot defaults
+to the fast model only; Sleep defaults to retaining Slot A. Neither button is
+automatic. No shutdown button or native exit wiring was added.
+
+Final checks passed with zero failures: backend 956 passed/2 deselected; contract
+1.0.3 verified 130 paths and 170 operations; frontend build and TypeScript passed,
+171 Node tests passed; Rust check passed and 10 tests passed. No
+application, model inference, screen capture or owner data was used. Native visual
+and physical power-button acceptance remain pending. See the [learning guide](learning/phases/MOSAIC_V2_PHASE_1B1.md).
+
 ## MOSAIC v2 Phase 1A-2 — deterministic boot, sleep, and shutdown
 
 The lifecycle implementation adds exact no-inference command routes, authenticated

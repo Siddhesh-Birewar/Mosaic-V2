@@ -1,5 +1,9 @@
 # Technology registry
 
+## MOSAIC v2 Phase 1B-1
+
+Reuse Next.js route handlers, the existing server cookie verifier, React hooks, AbortController and Node test runner. No dependency was added. [`BrainStatus`](../../frontend/particle-preview/components/brain-status.tsx) consumes content-free typed slot telemetry.
+
 ## MOSAIC v2 Phase 1A-3
 
 `sqlcipher3.dbapi2` supplies encrypted SQLite-compatible persistence and FTS5

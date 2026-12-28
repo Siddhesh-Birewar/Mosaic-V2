@@ -1,5 +1,14 @@
 # MOSAIC
 
+## MOSAIC v2 daily workspace
+
+The desktop groups existing workspaces into Companion / Chat, Capture & Notes,
+Agenda & Tasks, Knowledge & Projects, and Agent & Automations. Secondary tabs
+retain the wired workspaces. The header shows reported Slot A/B state and
+estimated RAM in an authenticated live personal session, with explicit Boot
+Brain and Sleep Brain buttons. Sleep keeps Slot A pinned by default. See the
+[Phase 1B-1 guide](docs/learning/phases/MOSAIC_V2_PHASE_1B1.md).
+
 ## MOSAIC v2 database encryption
 
 Persistent personal databases can use SQLCipher when `MOSAIC_DB_KEY` is set to

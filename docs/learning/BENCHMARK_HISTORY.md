@@ -1,5 +1,9 @@
 # Benchmark history
 
+## MOSAIC v2 Phase 1B-1
+
+No device, memory, inference or UI latency benchmark was run. Badge RAM is a backend estimate, not a new physical measurement. The first 169-test frontend pass is functional evidence. Native presentation and live power acceptance remain pending.
+
 ## MOSAIC v2 Phase 1A-3
 
 No host-memory, encryption-throughput or native Keychain benchmark was run. The

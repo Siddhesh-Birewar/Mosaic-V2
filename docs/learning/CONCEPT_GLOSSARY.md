@@ -1,5 +1,9 @@
 # Concept glossary
 
+## MOSAIC v2 Phase 1B-1
+
+**Daily view:** a group of existing workspace IDs with secondary navigation. **Projected receipt:** only validated response fields returned to the browser. **Desktop session boundary:** the existing per-launch HttpOnly cookie check. **Unknown slot:** unavailable residency data, never presented as zero RAM.
+
 - **SQLCipher:** SQLite-compatible storage that encrypts database pages using a key.
 - **Database key:** the 32-byte secret supplied as 64 hex characters; never log or expose it in a representation.
 - **Plaintext migration:** explicit export of an existing SQLite database to a new encrypted file, retaining a timestamped backup until verified replacement.

@@ -1,6 +1,7 @@
 'use client'
 
 import { dailyViews, viewFor } from '@/lib/workspace/navigation'
+import { BrainStatus } from '@/components/brain-status'
 import { useNativeAssistant, nativeControl } from '@/lib/native-assistant'
 import {ShortcutsWorkspace} from '@/components/shortcuts-workspace';
 import {shortcutFeedbackEvent} from '@/lib/shortcut-binding';
@@ -521,6 +522,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
               <span className="mode-select-icon"><Sparkles /></span><span>{mode === 'focus' ? 'Exit focus' : 'Focus'}</span>
             </button>
           </div>
+          {!native.floating && mode !== 'focus' && <BrainStatus ready={connection.mode === 'live' && !!backend?.health.ok && chat.desktop && chat.unlocked && !chat.demo} />}
         </header>
         {!native.floating && mode !== 'focus' && <>
           <nav className="workspace-subtabs" aria-label={`${activeView.label} workspaces`}>

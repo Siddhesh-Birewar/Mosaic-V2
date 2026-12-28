@@ -1036,6 +1036,16 @@ html[data-mosaic-presentation="orb"],html[data-mosaic-presentation="orb"] body {
 .work-content :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
 .work-content .feature-button:disabled { opacity: .55; cursor: default; transform: none; }
 
-/* Daily workspace secondary navigation. */
+/* Daily workspace navigation and live, content-free resource telemetry. */
 .workspace-subtabs { display:flex; gap:8px; flex-wrap:wrap; padding:10px 24px; position:relative; z-index:2; }
 .workspace-subtabs [aria-current="page"] { border-color:var(--accent, #719cdb); color:var(--text-primary, #f4f4f4); }
+.brain-status { margin:0 24px; padding:10px 12px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:rgba(0,0,0,.65); font-size:11px; position:relative; z-index:2; }
+.brain-status-summary,.brain-status-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.brain-status-actions { margin-top:6px; }
+.brain-pressure { color:#f2c784; padding-top:8px; }
+
+.topbar:has(.brain-status) { height:auto; flex-wrap:wrap; padding-top:12px; padding-bottom:10px; gap:10px; }
+.topbar .brain-status { flex:1 0 100%; margin:0; }
+.brain-status { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.brain-status-actions { margin-top:0; }
+.brain-pressure { flex-basis:100%; }

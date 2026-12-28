@@ -1,5 +1,9 @@
 # Learning roadmap
 
+## MOSAIC v2 Phase 1B-1
+
+Study the [Phase 1B-1 guide](phases/MOSAIC_V2_PHASE_1B1.md), then trace each daily view to its original renderer and the browser power request through the server cookie boundary.
+
 ## MOSAIC v2 Phase 1A-3
 
 Study [the encryption guide](phases/MOSAIC_V2_PHASE_1A3.md) after the Phase 1A-2
