@@ -1,5 +1,12 @@
 # Benchmark history
 
+## MOSAIC v2 Phase 1A-3
+
+No host-memory, encryption-throughput or native Keychain benchmark was run. The
+SQLCipher 4.22.0 probe verified import and FTS5 query behavior only. Focused
+synthetic tests exercise encrypted bytes and migration; they are not performance
+measurements. See the [phase guide](phases/MOSAIC_V2_PHASE_1A3.md).
+
 ## MOSAIC v2 Phase 1A-1
 
 No hardware or model-memory benchmark was run. Slot budgets (2048, 9216, 1024,

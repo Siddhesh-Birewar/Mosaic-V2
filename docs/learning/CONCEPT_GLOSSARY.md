@@ -1,5 +1,10 @@
 # Concept glossary
 
+- **SQLCipher:** SQLite-compatible storage that encrypts database pages using a key.
+- **Database key:** the 32-byte secret supplied as 64 hex characters; never log or expose it in a representation.
+- **Plaintext migration:** explicit export of an existing SQLite database to a new encrypted file, retaining a timestamped backup until verified replacement.
+- **FTS5:** SQLite full-text search extension; this phase verifies it works through SQLCipher for both knowledge and personal Notes indexes.
+
 - **Slot A:** the pinned fast `qwen3:1.7b` model, retained with Ollama `keep_alive: -1` after use.
 - **Slot B:** one exclusive heavy model at a time: Qwen 3.5, Qwen embedding, or MOSAIC GLM OCR.
 - **Configured RAM estimate:** a budget input, distinct from measured resident memory.

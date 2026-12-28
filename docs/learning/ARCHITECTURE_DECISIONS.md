@@ -1,5 +1,17 @@
 # Architecture decisions for learners
 
+## MOSAIC v2 Phase 1A-3 — encryption boundary
+
+`Database` uses SQLCipher only for persistent databases given a 32-byte key;
+memory and keyless test paths retain SQLite behavior. Native personal mode
+fetches a distinct Keychain item, keeping database encryption separate from
+desktop session identity. The migration is an explicit offline operation with
+a timestamped plaintext backup and an atomic replacement after integrity,
+schema-object and row-count checks. This avoids silently changing a user file,
+but means existing plaintext data is not encrypted until the owner runs the
+helper. See [`Database`](../../backend/app/database.py) and the
+[phase guide](phases/MOSAIC_V2_PHASE_1A3.md).
+
 ## MOSAIC v2 Phase 1A-1 — planned stack implemented in runtime config
 
 `Settings.from_env` selects the four locked models and keeps explicit environment

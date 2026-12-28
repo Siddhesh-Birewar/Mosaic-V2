@@ -1,5 +1,10 @@
 # Learn MOSAIC
 
+The [MOSAIC v2 Phase 1A-3 guide](phases/MOSAIC_V2_PHASE_1A3.md) follows
+SQLCipher key selection, plaintext migration and encrypted FTS5 tests. Runtime
+and test evidence is labeled separately from native Keychain and owner-database
+work, which remains unverified.
+
 Phase 1A-1 model residency is documented in the [Qwen stack and Slot A/B guide](phases/MOSAIC_V2_PHASE_1A1.md). Its configured RAM values remain estimates until measured on the target device.
 
 **2026-12-09 owner correction:** the [I03 guide](phases/I03_VOICE.md) records working tap-to-Listen and a failed Arm check; Arm is hidden and wake development is postponed at the owner's request. The [I05 guide](phases/I05_PRODUCTIVITY.md) traces the explicit spoken-note write through separate Notes authorization and a verified record-ID receipt. Fixtures are not physical native acceptance; no owner note content was inspected.

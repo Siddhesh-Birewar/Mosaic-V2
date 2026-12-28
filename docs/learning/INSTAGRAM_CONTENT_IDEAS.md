@@ -1,5 +1,13 @@
 # Instagram content ideas
 
+## Phase 1A-3 safe teaching idea
+
+Use disposable synthetic records to show plaintext bytes becoming unreadable,
+then demonstrate wrong-key refusal and successful FTS5 lookup through an
+encrypted connection. Explain that an explicit migration keeps a timestamped
+backup. Do not show keys, Keychain contents, personal records or owner databases;
+label the demo as fixture evidence rather than a native acceptance result.
+
 ## Phase 1A-1 teaching idea
 
 Use synthetic model residency rows to visualize Slot A staying pinned while Slot

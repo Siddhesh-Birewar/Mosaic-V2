@@ -1,5 +1,10 @@
 # Changelog
 
+## MOSAIC v2 Phase 1A-3
+
+- Add optional SQLCipher persistence, native Keychain key retrieval, encrypted native recovery snapshots, and a timestamped-backup migration helper.
+- Add synthetic raw-byte, wrong-key, encrypted FTS5, migration, and recovery checks. Backend: 956 passed/2 deselected; contract 130 paths/170 operations; frontend TypeScript and 162 tests passed; Rust check and 10 tests passed. Native Keychain and owner-database migration remain unverified.
+
 ## MOSAIC v2 Phase 1A-2
 
 - Add exact deterministic boot, sleep, and quit command intents with authenticated `/power/*` lifecycle routes.

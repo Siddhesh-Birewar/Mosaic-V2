@@ -1,5 +1,15 @@
 # Errors and solutions
 
+## MOSAIC v2 Phase 1A-3
+
+Wrong SQLCipher keys and unreadable encrypted files are reported with the
+content-free `database_key_invalid_or_file_corrupt` category. FTS5 test terms
+must be tokenized words: a hyphenated synthetic identifier did not match as one
+token, so the fixture searches stable individual words. SQLCipher export also
+did not preserve `PRAGMA user_version`; migration now sets Schema 10 explicitly
+before validation. These were fixture/implementation observations, not claims
+about owner data. See the [phase guide](phases/MOSAIC_V2_PHASE_1A3.md).
+
 ## Legacy Qwen light-tier estimate
 
 The previous `qwen3:1.7b` estimate was 3072 MiB. Phase 1A-1 uses the locked

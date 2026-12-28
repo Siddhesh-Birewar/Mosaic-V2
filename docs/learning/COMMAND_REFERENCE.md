@@ -1,5 +1,14 @@
 # Command reference
 
+## MOSAIC v2 Phase 1A-3
+
+From `MOSAIC-v2`, run the explicit migration with
+`backend/.venv/bin/python scripts/native/migrate_database.py --path <private-db-path>`.
+The script obtains the key from the native Keychain item and prints only a
+sanitized result. Do not run it against a personal database during a code test.
+Full deterministic verification commands and results are recorded in the phase
+guide after the final run.
+
 ## Phase 1A-1 verification
 
 From the `MOSAIC-v2` root run `backend/.venv/bin/python -m pytest -q -c

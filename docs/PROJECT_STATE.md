@@ -1144,3 +1144,21 @@ Music can request a named local playlist, a single matching track by artist or a
 ### Wake enrollment feedback
 
 The owner reported a generic detector error on 1371073. A read-only status check showed wake_repeat_phrase with zero enrolled examples and no outstanding microphone lease. The old diagnostic grouped phrase mismatches and sample-duration failures. The verifier now accepts a small set of whole-phrase transcription variants and the UI explains the specific failure. The owner's next physical recording is unverified.
+# MOSAIC v2 Phase 1A-3 — implementation and deterministic verification complete
+
+`Database` now selects `sqlcipher3.dbapi2` for persistent files when a validated
+32-byte key is supplied. `Settings` accepts `MOSAIC_DB_KEY`; native personal mode
+uses a separate Keychain service/account through `scripts/native/keychain.py`.
+Memory and keyless databases retain stdlib SQLite. The opt-in
+`scripts/native/migrate_database.py` helper backs up plaintext files, exports
+Schema-10 content, validates schema objects, table counts and integrity, then
+atomically replaces the source. Native recovery snapshots accept the same key.
+
+The full deterministic run passed: backend 956 passed and 2 deselected; contract
+1.0.3 verified 130 paths and 170 operations; frontend TypeScript passed and 162
+Node tests passed; Rust `cargo check` passed and 10 tests passed. The focused
+disposable tests cover raw-byte encryption, wrong-key failure, both FTS5 indexes,
+Schema-10 migration, row/object preservation, and backup presence. A direct
+SQLCipher 4.22.0 probe also created and queried FTS5. No user database or live
+Keychain item was used. Physical Keychain operation and owner database migration
+remain unverified.

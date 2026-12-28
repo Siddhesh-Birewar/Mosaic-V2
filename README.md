@@ -1,5 +1,16 @@
 # MOSAIC
 
+## MOSAIC v2 database encryption
+
+Persistent personal databases can use SQLCipher when `MOSAIC_DB_KEY` is set to
+32 random bytes encoded as 64 hexadecimal characters. Native personal mode reads
+the key from a separate macOS Keychain item. `:memory:` and keyless developer
+databases keep the standard SQLite path. Existing plaintext databases require
+the explicit, backup-first migration command documented in
+[Phase 1A-3](docs/learning/phases/MOSAIC_V2_PHASE_1A3.md); migration is not
+performed automatically. Physical Keychain and owner-database migration checks
+remain pending.
+
 ## MOSAIC v2 model stack
 
 Runtime defaults select `qwen3:1.7b` for Slot A and `qwen3.5:9b` for Slot B,

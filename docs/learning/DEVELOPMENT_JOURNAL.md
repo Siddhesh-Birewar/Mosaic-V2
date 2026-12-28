@@ -1,5 +1,18 @@
 # Development journal
 
+## MOSAIC v2 Phase 1A-3 — deterministic verification
+
+Added optional SQLCipher connection selection, a separate native database key
+item, encrypted recovery snapshots, and a manual Schema-10 migration helper.
+Focused disposable tests passed 16 cases before the final verification run.
+The SQLCipher 4.22.0 runtime probe created and queried FTS5. A migration probe
+found SQLCipher export does not carry `user_version`; the helper now explicitly
+restores version 10 before validating and replacing the file. Native Keychain
+access and personal-database migration are not verified. Final deterministic
+results: backend 956 passed/2 deselected; contract 130 paths/170 operations;
+frontend TypeScript and 162 tests passed; Rust check and 10 tests passed. See the
+[20-topic guide](phases/MOSAIC_V2_PHASE_1A3.md).
+
 ## MOSAIC v2 Phase 1A-1
 
 Added runtime defaults and estimates for the locked four-model stack, then

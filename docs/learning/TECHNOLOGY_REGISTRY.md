@@ -1,5 +1,14 @@
 # Technology registry
 
+## MOSAIC v2 Phase 1A-3
+
+`sqlcipher3.dbapi2` supplies encrypted SQLite-compatible persistence and FTS5
+(runtime-probed as SQLCipher 4.22.0). [`Database`](../../backend/app/database.py)
+selects it only for persistent keyed files. macOS Keychain Services stores the
+native database key separately from the desktop identity credential. No package
+was installed in this phase; the declared `sqlcipher3` dependency was already
+available in the project environment. Native Keychain operation remains pending.
+
 ## MOSAIC v2 Phase 1A-1
 
 Runtime model defaults are configured in [`Settings.from_env`](../../backend/app/core/config.py).

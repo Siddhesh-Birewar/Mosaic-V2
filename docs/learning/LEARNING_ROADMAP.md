@@ -1,5 +1,12 @@
 # Learning roadmap
 
+## MOSAIC v2 Phase 1A-3
+
+Study [the encryption guide](phases/MOSAIC_V2_PHASE_1A3.md) after the Phase 1A-2
+lifecycle guide. Trace `Settings` → `Database` → SQLCipher, then inspect the
+explicit migration and recovery paths. Do not use a personal database for
+rebuilding exercises.
+
 **MOSAIC v2 Phase 1A-1:** use [the source-linked guide](phases/MOSAIC_V2_PHASE_1A1.md)
 to trace model defaults, Slot A/B admission, cancellation-safe heavy-model
 switching, macOS pressure responses, and authenticated resource telemetry.
