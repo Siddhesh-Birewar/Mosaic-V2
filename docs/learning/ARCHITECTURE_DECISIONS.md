@@ -1,5 +1,12 @@
 # Architecture decisions for learners
 
+## MOSAIC v2 Phase 1A-1 — planned stack implemented in runtime config
+
+`Settings.from_env` selects the four locked models and keeps explicit environment
+overrides. `ResourceManager` serializes heavy Slot B use, pins Slot A, and evicts
+Slot B under memory pressure. The configured sizes are estimates, not device
+measurements. See the [phase guide](phases/MOSAIC_V2_PHASE_1A1.md).
+
 **Current spoken-note boundary:** an explicit request to make notes authorizes a write through the separately authenticated [I05 client](../../frontend/particle-preview/lib/productivity/client.ts) after a Chat draft, with [record-ID verification](../../frontend/particle-preview/lib/voice/note-save.ts). Ordinary chat and tool commands do not auto-save. A failed write gets an unsaved reply, and an interrupted response is labeled uncertain rather than retried. The model [prompt](../../backend/app/core/prompts.py) also disallows unsupported saved-note claims. The trade-off is that source changes cannot retroactively save an older Chat answer, and a native owner check is required. The owner deferred hands-free wake, so Arm controls are hidden rather than claiming wake works.
 
 **Current Notes/voice decision:** a Chat response is not automatically a private Note. The [save helper](../../frontend/particle-preview/lib/chat/save-note.ts) checks the separate productivity grant and requires review. [LongDictation](../../frontend/particle-preview/lib/voice/dictation.ts) bounds audio to 20-second local Whisper requests and five minutes total, retaining completed text on deferral; no backend capture route or model change is implied. The native [personal path](../../scripts/native/personal_path.py) is explicit opt-in, while disposable acceptance remains the default. Trade-offs: chunk boundaries may affect recognition and the owner-held SQLite database is not an automatic migration; both need physical review.

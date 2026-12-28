@@ -1,5 +1,17 @@
 # Project state
 
+## MOSAIC v2 Phase 1A-1 — model stack and Slot A/B governor
+
+Runtime environment defaults now target `qwen3:1.7b` in pinned Slot A and
+`qwen3.5:9b`, `qwen3-embedding:0.6b`, and
+`mosaic-glm-ocr:native-bf16-10-9-3` in exclusive Slot B. `/health/resources`
+returns authenticated slot state, pressure, and estimated resident RAM for the
+next shell. The estimates are configured inputs, not measured model allocations.
+Verified checks: backend **929 passed, 2 deselected**; contract **1.0.3, 127
+paths and 167 operations**; TypeScript passed; frontend **162 passed**; Rust
+check passed and **10 Rust tests passed**. Two backend deprecation warnings were
+reported.
+
 ## Autonomous desktop engineering checkpoint
 
 Calendar now supports local revisioned events on the existing database. Home navigation and response visibility were repaired after browser reproduction. A separate native inspection reached authenticated readiness without disturbing the existing session. A file-backed Capture run used the installed Whisper and completed its final checkpoint. [Current completion matrix and evidence](integration/FINAL_ENGINEERING.md).

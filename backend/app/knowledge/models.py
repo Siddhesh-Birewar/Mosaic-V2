@@ -91,7 +91,7 @@ class LocalKnowledgeModels:
         if (await self.describe()).key!=spec.key: raise KnowledgeError('embedding_model_changed',409)
         prefix=spec.query_prefix if query else spec.document_prefix
         result=await self.model_request('/api/embed',{'model':spec.name,'input':[prefix+t for t in texts],
-                                               'truncate':False,'keep_alive':'1m'})
+                                               'truncate':False,'keep_alive':0})
         values=result.get('embeddings')
         if not isinstance(values,list) or len(values)!=len(texts): raise KnowledgeError('invalid_embedding',502)
         vectors=[vector(value,spec.dimension) for value in values]

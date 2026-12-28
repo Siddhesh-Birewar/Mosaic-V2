@@ -113,7 +113,7 @@ def test_startup_selector_defaults_and_environment_wiring(monkeypatch, name):
     from backend.tests.client import TestClient
 
     monkeypatch.delenv('MOSAIC_OCR_MODEL', raising=False)
-    assert Settings.from_env().ocr_model == Settings().ocr_model == 'glm-ocr:latest'
+    assert Settings.from_env().ocr_model == 'mosaic-glm-ocr:native-bf16-10-9-3'
     monkeypatch.setenv('MOSAIC_OCR_MODEL', name)
     settings = replace(Settings.from_env(), database_path=':memory:', api_token='', guest_api_token='',
                        mcp_config_path='', tts_provider='macos', neural_warmup=False,

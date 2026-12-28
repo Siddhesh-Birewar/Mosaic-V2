@@ -56,6 +56,7 @@ async def models(request: Request) -> dict[str, list[dict[str, Any]]]:
 
 
 @router.get('/resources', dependencies=[Depends(require_local_token)])
+@router.get('/health/resources', dependencies=[Depends(require_local_token)])
 async def resources(request: Request):
     try:
         invocation = await request.app.state.tool_executor.invoke('system_resource_status', {},

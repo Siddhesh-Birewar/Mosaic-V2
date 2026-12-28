@@ -1,5 +1,12 @@
 # Technology registry
 
+## MOSAIC v2 Phase 1A-1
+
+Runtime model defaults are configured in [`Settings.from_env`](../../backend/app/core/config.py).
+The [`ResourceManager`](../../backend/app/resources.py) tracks estimated resident
+RAM and serializes Slot B; estimates are not measurements. `sqlcipher3` remains a
+Phase 1A-3 dependency and is not wired into `Database` in this slice.
+
 **Current spoken-note slice:** [finishSpokenNote](../../frontend/particle-preview/lib/voice/note-save.ts) reuses existing React voice state, I02 Chat, I05 private productivity client, FastAPI Notes storage and SQLite. The [prompt rule](../../backend/app/core/prompts.py) adds no engine or model. No dependency, cloud API, new route, resource budget or wake model was added. The Arm UI is hidden while tap-to-Listen remains available; a physical native save is still unmeasured.
 
 **Current Notes/voice slice:** existing Web Audio PCM, [encodeWav](../../frontend/particle-preview/lib/voice/live-audio.ts), authenticated local Whisper transport, private I05 Notes route, SQLite [Database](../../backend/app/database.py), Tauri debug supervisor and Keychain-backed desktop session are reused. The new [dictation controller](../../frontend/particle-preview/lib/voice/dictation.ts) and exact [personal path validator](../../scripts/native/personal_path.py) add no model, cloud service, database engine or dependency. No physical or resource benchmark was run.

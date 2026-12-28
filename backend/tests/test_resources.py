@@ -17,7 +17,9 @@ class Monitor:
 class Models:
     def __init__(self, rows=()):self.rows=list(rows);self.unloaded=[];self.reads=0
     async def running_models(self):self.reads+=1;return self.rows
-    async def unload_model(self,name):self.unloaded.append(name)
+    async def unload_model(self,name):
+        self.unloaded.append(name)
+        self.rows=[row for row in self.rows if (row.get('name') or row.get('model'))!=name]
 
 def manager(**kwargs):
     budgets=kwargs.pop('budgets',ResourceBudgets(enabled=True))
@@ -66,16 +68,16 @@ def test_resident_model_only_reserves_request_headroom_and_shared_retention_unch
 
 def test_admission_snapshot_uses_fresh_sample_and_reports_exact_cold_shortfall():
     async def check():
-        monitor=Monitor(available_bytes=int(7.22*1024**3),sampled_at=123)
-        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072})
+        monitor=Monitor(available_bytes=int(6.22*1024**3),sampled_at=123)
+        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048})
         manager=ResourceManager(budgets,Models(),asyncio.Lock(),{'qwen3:1.7b'},monitor,
                                 profile_contexts={'qwen3:1.7b':4096})
         with pytest.raises(KnowledgeError) as error:
             async with manager.model('qwen3:1.7b','5m',context_window=4096):pass
         assert error.value.code=='resource_memory_budget'
         decision=manager.last_model_admission
-        assert decision['total_required_bytes']==7680*MIB
-        assert decision['shortfall_bytes']==7680*MIB-monitor.sample.available_bytes
+        assert decision['total_required_bytes']==6656*MIB
+        assert decision['shortfall_bytes']==6656*MIB-monitor.sample.available_bytes
         assert decision['context_window_tokens']==4096 and decision['other_reservations_bytes']==0
         assert decision['sampled_at']==123 and not decision['resident']
         monitor.sample=replace(monitor.sample,available_bytes=int(8.22*1024**3),sampled_at=124)
@@ -87,7 +89,7 @@ def test_admission_snapshot_uses_fresh_sample_and_reports_exact_cold_shortfall()
         manager.reservations[99]=256*MIB
         reserved=(await manager.status())['admission_diagnostics']['assessments'][0]
         assert reserved['other_reservations_bytes']==256*MIB
-        assert reserved['total_required_bytes']==7936*MIB
+        assert reserved['total_required_bytes']==6912*MIB
         manager.reservations.clear()
         manager.ollama.rows=[{'name':'qwen3:1.7b','size':int(1.76*1024**3)}]
         warm=(await manager.status())['admission_diagnostics']['assessments'][0]
@@ -119,14 +121,14 @@ def test_voice_stage_snapshots_distinguish_whisper_and_kokoro_without_model_admi
 
 def test_sequential_voice_chat_speech_reservations_do_not_accumulate():
     async def check():
-        budgets = ResourceBudgets(enabled=True, model_mb={'qwen3:1.7b':3072})
+        budgets = ResourceBudgets(enabled=True, model_mb={'qwen3:1.7b':2048})
         models = Models()
         m = ResourceManager(budgets, models, asyncio.Lock(), {'qwen3:1.7b'}, Monitor())
         async with m.transcription():
             assert sum(m.reservations.values()) == 1536*MIB
         assert not m.reservations
         async with m.model('qwen3:1.7b','5m',context_window=4096) as lease:
-            assert sum(m.reservations.values()) == (3072+512)*MIB
+            assert sum(m.reservations.values()) == (2048+512)*MIB
             lease.loaded()
             assert sum(m.reservations.values()) == 512*MIB
         assert not m.reservations
@@ -140,11 +142,85 @@ def test_sequential_voice_chat_speech_reservations_do_not_accumulate():
         assert m.last_voice_admission['other_reservations_bytes'] == 0
     asyncio.run(check())
 
+
+def test_slot_b_mutex_switches_heavy_models_and_preserves_pinned_slot_a():
+    async def check():
+        names={'qwen3:1.7b','qwen3.5:9b','qwen3-embedding:0.6b','mosaic-glm-ocr:native-bf16-10-9-3'}
+        models=Models()
+        m=ResourceManager(ResourceBudgets(enabled=True,exclusive_ollama=True),models,
+                          asyncio.Lock(),names,Monitor())
+        async with m.model('qwen3:1.7b','5m') as lease:
+            assert lease.keep_alive==-1
+            models.rows.append({'name':'qwen3:1.7b','size':2048*MIB})
+            lease.loaded()
+        for heavy in ('qwen3-embedding:0.6b','qwen3.5:9b','mosaic-glm-ocr:native-bf16-10-9-3'):
+            async with m.model(heavy,'60s') as lease:
+                assert not any(row.get('name') in {'qwen3.5:9b','qwen3-embedding:0.6b',
+                    'mosaic-glm-ocr:native-bf16-10-9-3'} and row['name']!=heavy for row in models.rows)
+                models.rows.append({'name':heavy,'size':m.budgets.model_mb[heavy]*MIB})
+                lease.loaded()
+        assert models.unloaded==['qwen3-embedding:0.6b','qwen3.5:9b']
+        assert any(row.get('name')=='qwen3:1.7b' for row in models.rows)
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize('pressure',['warning','critical'])
+def test_pressure_evicts_slot_b_preserves_slot_a_and_defers_cold_heavy(pressure):
+    async def check():
+        names={'qwen3:1.7b','qwen3.5:9b'}
+        models=Models()
+        monitor=Monitor()
+        m=ResourceManager(ResourceBudgets(enabled=True,exclusive_ollama=True),models,
+                          asyncio.Lock(),names,monitor)
+        async with m.model('qwen3:1.7b','5m') as lease:
+            models.rows.append({'name':'qwen3:1.7b','size':2048*MIB});lease.loaded()
+        async with m.model('qwen3.5:9b','60s') as lease:
+            models.rows.append({'name':'qwen3.5:9b','size':9216*MIB});lease.loaded()
+        monitor.sample=replace(monitor.sample,memory_pressure=pressure)
+        await m.maintain()
+        assert models.unloaded==['qwen3.5:9b']
+        assert [row['name'] for row in models.rows]==['qwen3:1.7b']
+        with pytest.raises(KnowledgeError,match='resource_deferred'):
+            async with m.model('qwen3.5:9b','60s'):pass
+    asyncio.run(check())
+
+
+def test_cancelled_slot_b_waiter_leaves_mutex_available():
+    async def check():
+        models=Models()
+        m=ResourceManager(ResourceBudgets(enabled=True,exclusive_ollama=True),models,
+            asyncio.Lock(),{'qwen3.5:9b'},Monitor())
+        first=m.model('qwen3.5:9b','60s')
+        await first.__aenter__()
+        waiter=m.model('qwen3-embedding:0.6b','60s')
+        task=asyncio.create_task(waiter.__aenter__())
+        await asyncio.sleep(0)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):await task
+        await first.__aexit__(None,None,None)
+        assert not m.slot_b_lock.locked()
+        async with m.model('qwen3.5:9b','60s'):pass
+    asyncio.run(check())
+
+
+def test_health_resources_exposes_structured_slot_telemetry():
+    from backend.tests.client import TestClient
+    from app.core.config import Settings
+    from app.main import create_app
+    token='s'*40
+    app=create_app(Settings(api_token=token,resources=ResourceBudgets(enabled=True)),Models())
+    with TestClient(app,headers={'Authorization':f'Bearer {token}'}) as client:
+        slots=client.get('/health/resources').json()['slots']
+    assert slots['slot_a']['model']=='qwen3:1.7b'
+    assert slots['slot_a']['state'] in {'unknown','unloaded','resident','pinned'}
+    assert slots['slot_b']['state'] in {'unknown','unloaded','resident','active'}
+    assert 'memory_pressure' in slots and type(slots['estimated_mosaic_ram_bytes']) is int
+
 def test_resident_only_calibration_cannot_turn_into_cold_load():
     async def check():
         monitor=Monitor(available_bytes=9*1024**3)
         models=Models()
-        manager=ResourceManager(ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}),
+        manager=ResourceManager(ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048}),
             models,asyncio.Lock(),{'qwen3:1.7b'},monitor)
         with pytest.raises(KnowledgeError) as error:
             async with manager.model('qwen3:1.7b','5m',context_window=4096,require_resident=True):pass
@@ -323,13 +399,13 @@ def test_cold_requirements_include_reserve_workspace_and_other_reservations_once
 
 def test_sentence_overlap_uses_model_reservations_and_keeps_protected_reserve():
     async def check():
-        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072})
-        monitor=Monitor(available_bytes=8*1024*MIB)
+        budgets=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048})
+        monitor=Monitor(available_bytes=7*1024*MIB)
         m=ResourceManager(budgets,Models(),asyncio.Lock(),{'qwen3:1.7b'},monitor)
         async with m.model('qwen3:1.7b','5m',context_window=4096) as lease:
             # Before model load, the model reservation makes overlap inadmissible.
             with pytest.raises(KnowledgeError):await m.begin_voice(ready=False)
-            assert m.last_voice_admission['other_reservations_bytes']==3584*MIB
+            assert m.last_voice_admission['other_reservations_bytes']==2560*MIB
             assert m.last_voice_admission['protected_reserve_bytes']==4096*MIB
             lease.loaded()
             voice=await m.begin_voice(ready=False)

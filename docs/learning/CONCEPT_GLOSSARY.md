@@ -1,5 +1,9 @@
 # Concept glossary
 
+- **Slot A:** the pinned fast `qwen3:1.7b` model, retained with Ollama `keep_alive: -1` after use.
+- **Slot B:** one exclusive heavy model at a time: Qwen 3.5, Qwen embedding, or MOSAIC GLM OCR.
+- **Configured RAM estimate:** a budget input, distinct from measured resident memory.
+
 **Verified Notes receipt:** a private Notes [createNote](../../frontend/particle-preview/lib/productivity/client.ts) response with a record ID, required before a spoken save claim. **Spoken note intent:** a bounded explicit request recognized by [requestsVoiceNote](../../frontend/particle-preview/lib/voice/note-save.ts); ordinary Chat answers are not written automatically. **Uncertain write:** a request interrupted or lacking a receipt; the owner must inspect Notes before retrying. **Deferred wake:** the owner chose to hide the failed Arm UI while keeping tap-to-Listen; no always-on wake is accepted.
 
 **Chat answer:** a conversation message, not automatically a Note. **Explicit note import:** the reviewed [Save to Notes](../../frontend/particle-preview/lib/chat/save-note.ts) operation requiring the separate productivity grant. **Chunked dictation:** [LongDictation](../../frontend/particle-preview/lib/voice/dictation.ts) records for at most five minutes and sends bounded 20-second WAV segments to local Whisper. **Personal data profile:** an explicit native launch mode using owner-held SQLite instead of the default disposable acceptance directory; no old data is migrated.

@@ -1,5 +1,13 @@
 # MOSAIC
 
+## MOSAIC v2 model stack
+
+Runtime defaults select `qwen3:1.7b` for Slot A and `qwen3.5:9b` for Slot B,
+with `qwen3-embedding:0.6b` and `mosaic-glm-ocr:native-bf16-10-9-3` sharing
+the exclusive heavy slot. `/health/resources` reports current residency and
+pressure for the Phase 1B shell. Model estimates are admission inputs, not
+measured hardware use.
+
 Local Calendar events support creation, editing, weekly navigation and confirmed deletion. Sending from the Home composer opens Chat so the response stays visible. [Current desktop verification](docs/integration/FINAL_ENGINEERING.md).
 
 **Obsidian Cobalt** uses neutral glass and cobalt highlights. In the floating assistant, hover or Tab to the controls and choose **Chat** to show the composer. [Preview with disposable data](docs/integration/OBSIDIAN_COBALT.md).

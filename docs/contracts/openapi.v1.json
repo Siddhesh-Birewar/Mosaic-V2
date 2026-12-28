@@ -6282,6 +6282,52 @@
         "x-mosaic-source": "backend/app/api/health.py:ollama_health"
       }
     },
+    "/health/resources": {
+      "get": {
+        "operationId": "resources_health_resources_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resources",
+        "x-mosaic-runtime-access": "owner_bearer",
+        "x-mosaic-source": "backend/app/api/health.py:resources"
+      }
+    },
     "/integration/session": {
       "get": {
         "description": "Tiny authenticated restart/policy handshake; no model or telemetry calls.",

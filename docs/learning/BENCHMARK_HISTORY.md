@@ -1,5 +1,11 @@
 # Benchmark history
 
+## MOSAIC v2 Phase 1A-1
+
+No hardware or model-memory benchmark was run. Slot budgets (2048, 9216, 1024,
+and 2800 MiB) are configured estimates only. Full deterministic software test
+results are recorded in [`PROJECT_STATE.md`](../PROJECT_STATE.md).
+
 **2026-12-10 spoken-note follow-up, no device benchmark:** the owner reported working tap-to-Listen and a Chat answer absent from Notes. [Synthetic fixtures](../../frontend/particle-preview/tests/voice-note-save.test.mjs) verify explicit intent, private write receipt, failure/uncertain copy and a Note visible in the fixture list. No native note-write latency, Whisper timing, model output, memory peak, microphone, Bella playback or restart persistence was measured in this follow-up. No resource budget changed.
 
 **2026-12-09 Notes/wake/long-dictation fixtures, not a device benchmark:** synthetic audio covered up to five minutes in bounded 20-second WAV chunks, cancellation and resource deferral; a wake fixture covered speech after more than ten seconds idle. No actual microphone sample, Whisper timing, memory pressure, compressed memory, swap, TTS output, device playback or restart persistence was measured. Preserve earlier host measurements separately; no resource budget changed.

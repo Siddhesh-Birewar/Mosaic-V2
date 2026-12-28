@@ -1,5 +1,11 @@
 # Instagram content ideas
 
+## Phase 1A-1 teaching idea
+
+Use synthetic model residency rows to visualize Slot A staying pinned while Slot
+B switches embedding → primary → OCR. Label RAM figures as configured estimates;
+do not imply measured Mac performance.
+
 **Safe verified-action lesson:** use the synthetic [spoken-note fixture](../../frontend/particle-preview/tests/voice-note-save.test.mjs) to contrast a model sentence saying saved with an actual private Notes record-ID receipt, then show the failed-write copy. Label it fixture evidence, not an owner device demonstration. Do not display owner conversations, notes, credentials or audio. Mention that Hey MOSAIC Arm was hidden at the owner's request and hands-free wake remains future work.
 
 **Safe teaching demo:** use synthetic [Chat-to-Notes fixtures](../../frontend/particle-preview/tests/chat-note-save.test.mjs) to show separate authorization and a review-before-save step, and synthetic [dictation fixtures](../../frontend/particle-preview/tests/long-dictation.test.mjs) to show bounded chunks and cancellation. Label these code tests, not a verified physical five-minute recording, wake recognition, or recovered owner notes. Do not display personal text, audio or credentials.

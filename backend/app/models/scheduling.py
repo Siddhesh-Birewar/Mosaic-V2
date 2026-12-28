@@ -4,6 +4,22 @@ import heapq
 import itertools
 
 
+class CancellableMutex:
+    """Cancellation-safe FIFO-independent mutex for exclusive model residency."""
+
+    def __init__(self) -> None:
+        self._lock = asyncio.Lock()
+
+    async def acquire(self) -> bool:
+        return await self._lock.acquire()
+
+    def release(self) -> None:
+        self._lock.release()
+
+    def locked(self) -> bool:
+        return self._lock.locked()
+
+
 class PriorityInferenceLock:
     def __init__(self) -> None:
         self._locked = False

@@ -1,5 +1,9 @@
 # Learning roadmap
 
+**MOSAIC v2 Phase 1A-1:** use [the source-linked guide](phases/MOSAIC_V2_PHASE_1A1.md)
+to trace model defaults, Slot A/B admission, cancellation-safe heavy-model
+switching, macOS pressure responses, and authenticated resource telemetry.
+
 **Current spoken-note exercise:** follow [VoiceSession](../../frontend/particle-preview/lib/voice/session.ts) through [Chat.sendForVoice](../../frontend/particle-preview/components/chat/state.tsx), then an explicit note request through [finishSpokenNote](../../frontend/particle-preview/lib/voice/note-save.ts) and the separate private [Notes client](../../frontend/particle-preview/lib/productivity/client.ts). Inject a failed write and verify no save claim; then inject a record-ID receipt and inspect the fixture Notes list. Wake source is retained for future study but its Arm UI is hidden per owner request. Physical save visibility remains pending.
 
 **Current owner issue exercise:** follow an orb answer into [Chat](../../frontend/particle-preview/components/chat/view.tsx), then the explicit [Save to Notes](../../frontend/particle-preview/lib/chat/save-note.ts) boundary and separate productivity grant. Trace 20-second [dictation chunks](../../frontend/particle-preview/lib/voice/dictation.ts) into Whisper and a reviewable Note draft. Explain why the old native disposable database did not survive restart and how the new opt-in [personal path](../../scripts/native/personal_path.py) differs. Physical acceptance remains open.

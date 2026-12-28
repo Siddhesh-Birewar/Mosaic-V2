@@ -150,6 +150,7 @@ class OllamaClient:
         return models
 
     async def unload_model(self, model: str) -> None:
+        """Evict one exact resident through Ollama's keep_alive=0 endpoint."""
         running = await self.running_models()
         if not any((item.get("name") or item.get("model")) == model for item in running):
             return

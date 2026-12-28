@@ -1,5 +1,14 @@
 # Development journal
 
+## MOSAIC v2 Phase 1A-1
+
+Added runtime defaults and estimates for the locked four-model stack, then
+implemented the cancellation-safe Slot B mutex, pinned Slot A retention, memory
+pressure eviction/deferral, and authenticated `/health/resources` telemetry.
+Deterministic verification: 929 backend passed/2 deselected; contract 1.0.3
+(127 paths/167 operations); TypeScript passed; 162 frontend tests passed; Rust
+check and 10 tests passed. Configured model RAM values remain unmeasured estimates.
+
 **2026-12-10 owner follow-up, source verified and native acceptance open:** owner reported that orb Listen works, Arm does not, and a spoken short-note answer appeared in Chat while Notes was empty. The existing voice path called [Chat.sendForVoice](../../frontend/particle-preview/components/chat/state.tsx) without a Notes write. Added [explicit spoken-note routing](../../frontend/particle-preview/lib/voice/note-save.ts), verified private write receipts in orb/Voice/Chat, and a precise [prompt rule](../../backend/app/core/prompts.py) against invented Notes saves. Hid Arm in the orb and settings; no wake algorithm work was attempted. Synthetic tests passed (119 frontend, 122 focused backend/security, 6 Rust), TypeScript, Next and Rust builds passed; owner device check remains pending. The previous app-owned services were closed after owner confirmation. The coding agent did not inspect owner note content, capture audio, play speech or run inference.
 
 **2026-12-09 owner Notes/voice continuation, physical gate open:** the owner reported an orb summary visible in Chat but absent from Notes. Source review found no Chat-to-Notes save operation and confirmed the native acceptance database was deleted with its temporary runtime directory. Added explicit [summary save](../../frontend/particle-preview/lib/chat/save-note.ts), separate [five-minute dictation](../../frontend/particle-preview/lib/voice/dictation.ts), rolling [wake capture](../../frontend/particle-preview/lib/voice/wake-audio.ts), and opt-in owner-held [native storage](../../scripts/native/personal_path.py) without migrating any old data. TypeScript, 112 frontend fixtures, 109 focused backend/security tests, 6 Rust tests, Next and Rust builds passed. No physical voice, model inference, owner data or native launch was used in this continuation; wake and persistence remain unaccepted.

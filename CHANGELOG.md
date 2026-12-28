@@ -1,5 +1,10 @@
 # Changelog
 
+## MOSAIC v2 Phase 1A-1
+
+- Set the locked four-model Qwen/OCR stack and memory estimates as runtime defaults.
+- Add an exclusive heavy-model slot, pinned fast-model residency, pressure eviction, and authenticated slot telemetry.
+
 ## Autonomous desktop engineering checkpoint
 
 - Add a separate fixed local listener pair for explicitly disposable native inspections.

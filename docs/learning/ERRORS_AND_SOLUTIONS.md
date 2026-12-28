@@ -1,5 +1,12 @@
 # Errors and solutions
 
+## Legacy Qwen light-tier estimate
+
+The previous `qwen3:1.7b` estimate was 3072 MiB. Phase 1A-1 uses the locked
+2048 MiB estimate in `DEFAULT_MODEL_MB`; admission tests were updated without
+weakening their reserve or cancellation checks. These are configured estimates,
+not measured model allocations.
+
 **Owner-reported false Notes claim:** tapping orb Listen produced a Chat answer that said the notes were in Notes, but the separate collection was empty. Source showed [sendForVoice](../../frontend/particle-preview/components/chat/state.tsx) had no I05 write. The [spoken-note handler](../../frontend/particle-preview/lib/voice/note-save.ts) now writes only for explicit note requests and verifies a record ID before the orb says saved; failure and interrupted writes have distinct truthful copy. The [prompt](../../backend/app/core/prompts.py) states Chat text is not a saved Note. The previous answer is not automatically migrated; physical native visibility still needs a new approved launch. Arm Hey MOSAIC remains failed and is hidden at the owner's request.
 
 **Chat summary missing from Notes:** source review found no save operation between the two collections; the old debug native database was also disposable. The [Chat form](../../frontend/particle-preview/components/chat/view.tsx) now reviews and explicitly saves through the separate Notes grant; [Notes](../../frontend/particle-preview/components/productivity-workspace.tsx) labels its storage profile. **Wake phrase boundary:** the 2.5-second silent reset could split a phrase; [wake capture](../../frontend/particle-preview/lib/voice/wake-audio.ts) now keeps a rolling stream and short pre-roll. Both source fixes still need owner device verification, and deleted temporary records are not claimed recoverable.

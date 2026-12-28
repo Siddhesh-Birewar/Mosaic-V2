@@ -173,8 +173,11 @@ class ModelLease:
     def loaded(self) -> None:
         if self.identity in self.manager.reservations:
             self.manager.reservations[self.identity] = self.manager.budgets.request_mb * MIB
-            if self.manager.budgets.exclusive_ollama and self.cold and str(self.keep_alive) not in {'0','0s'}:
+            if (self.manager.budgets.exclusive_ollama
+                    and (self.model == SLOT_A_MODEL or self.cold and str(self.keep_alive) not in {'0','0s'})):
                 self.manager.owned[self.model] = self.manager.clock()
+                if self.model in SLOT_B_MODELS:
+                    self.manager.slot_b_model = self.model
 
 
 class ResourceManager:
@@ -186,9 +189,11 @@ class ResourceManager:
         self.managed_models = frozenset(managed_models)
         self.monitor, self.clock = monitor or HostMonitor(), clock
         self.guard = asyncio.Lock()
+        self.slot_b_lock = CancellableMutex()
         self.reservations: dict[int, int] = {}
         self.active: Counter[str] = Counter()
         self.owned: dict[str, float] = {}
+        self.slot_b_model: str | None = None
         self.counts: Counter[str] = Counter()
         self.last_reason: str | None = None
         self.models: list[dict] = []
@@ -349,6 +354,10 @@ class ResourceManager:
                 safe.append({'name':name, 'size_bytes':size,
                              'context_window_tokens':reported_context if type(reported_context) is int and reported_context > 0 else None,
                              'size_vram_bytes':vram if type(vram) is int and vram >= 0 else None})
+            resident_slot_b = [row['name'] for row in safe if row['name'] in SLOT_B_MODELS]
+            active_slot_b = [name for name in self.active if name in SLOT_B_MODELS]
+            self.slot_b_model = (resident_slot_b[0] if len(resident_slot_b) == 1 else
+                                 active_slot_b[0] if not resident_slot_b and len(active_slot_b) == 1 else None)
             self.models, self.residency_at, self.residency_available = safe, self.clock(), True
             return safe
         except Exception:
@@ -356,10 +365,12 @@ class ResourceManager:
             self.residency_available = False
             raise KnowledgeError('resource_residency_unavailable', 503) from None
 
-    def retention(self, requested: str | int, sample: HostSample) -> str | int:
+    def retention(self, requested: str | int, sample: HostSample, model: str | None = None) -> str | int:
         if not self.budgets.enabled or not self.budgets.exclusive_ollama:
             return requested  # Never change shared-daemon retention implicitly.
-        seconds = self.budgets.idle_seconds
+        if model == SLOT_A_MODEL:
+            return -1
+        seconds = 240 if model == 'qwen3.5:9b' else 60 if model in SLOT_B_MODELS else self.budgets.idle_seconds
         if sample.memory_pressure != 'normal' or self.memory_reason(sample):
             seconds = min(seconds, 10)
         match = re.fullmatch(r'(\d+)(ms|s|m|h)?', str(requested))
@@ -414,45 +425,102 @@ class ResourceManager:
             yield ModelLease(self, 0, name, keep_alive)
             return
         local_model_name(name)
-        identity = None
-        async with self.guard:
-            if name not in self.managed_models:
-                self.deny('resource_model_unmanaged')
-            rows = await self.refresh_models()
-            sample = self.monitor.read()  # fresh admission, not cached dashboard data
-            decision = self.model_decision(name,sample,rows,context_window=context_window,require_resident=require_resident)
-            self.last_model_admission = decision
-            if decision['reason']:
-                self.deny(decision['reason'])
-            resident = decision['resident']
-            needed = self.budgets.request_mb*MIB + decision['additional_model_bytes']
-            self.sequence += 1
-            identity = self.sequence
-            self.reservations[identity] = needed
-            self.active[name] += 1
-            lease = ModelLease(self, identity, name, self.retention(keep_alive, sample) if not resident or name in self.owned else keep_alive, cold=not resident)
-            self.counts['admitted'] += 1
+        slot_b = self.budgets.exclusive_ollama and name in SLOT_B_MODELS
+        if slot_b:
+            await self.slot_b_lock.acquire()
+        identity: int | None = None
         try:
-            yield lease
+            async with self.guard:
+                if name not in self.managed_models:
+                    self.deny('resource_model_unmanaged')
+                rows = await self.refresh_models()
+                sample = self.monitor.read()
+                resident = any(row['name'] == name for row in rows)
+                if slot_b and sample.memory_pressure in {'warning', 'critical'} and not resident:
+                    self.deny('resource_deferred')
+                rows_for_admission = ([row for row in rows
+                                       if row['name'] == name or row['name'] not in SLOT_B_MODELS]
+                                      if slot_b else rows)
+                decision = self.model_decision(name, sample, rows_for_admission,
+                                               context_window=context_window,
+                                               require_resident=require_resident)
+                self.last_model_admission = decision
+                if decision['reason']:
+                    self.deny('resource_deferred' if slot_b and sample.memory_pressure in {'warning', 'critical'}
+                              else decision['reason'])
+                if slot_b:
+                    for row in rows:
+                        previous = row['name']
+                        if previous not in SLOT_B_MODELS or previous == name:
+                            continue
+                        try:
+                            async with asyncio.timeout(2):
+                                await self.ollama.unload_model(previous)
+                        except Exception:
+                            self.deny('resource_slot_b_unload_failed')
+                        self.owned.pop(previous, None)
+                        self.counts['slot_b_evicted'] += 1
+                    self.slot_b_model = name
+                needed = self.budgets.request_mb*MIB + decision['additional_model_bytes']
+                self.sequence += 1
+                identity = self.sequence
+                self.reservations[identity] = needed
+                self.active[name] += 1
+                requested_retention = -1 if name == SLOT_A_MODEL else keep_alive
+                lease = ModelLease(self, identity, name,
+                    self.retention(requested_retention, sample, name)
+                    if not resident or name in self.owned else requested_retention,
+                    cold=not resident)
+                self.counts['admitted'] += 1
+            try:
+                yield lease
+            finally:
+                self.reservations.pop(identity, None)
+                self.active[name] -= 1
+                if not self.active[name]:
+                    del self.active[name]
+                if name in self.owned:
+                    self.owned[name] = self.clock()
+                sample = self.monitor.read()
+                if name in SLOT_B_MODELS and str(lease.keep_alive) in {'0', '0s'}:
+                    self.slot_b_model = None
+                elif name in SLOT_B_MODELS and sample.memory_pressure in {'warning', 'critical'}:
+                    try:
+                        async with asyncio.timeout(2):
+                            await self.ollama.unload_model(name)
+                    except Exception:
+                        self.counts['unload_failed'] += 1
+                    else:
+                        self.owned.pop(name, None)
+                        self.slot_b_model = None
+                        self.counts['slot_b_evicted'] += 1
         finally:
-            self.reservations.pop(identity, None)
-            self.active[name] -= 1
-            if not self.active[name]:
-                del self.active[name]
-            if name in self.owned:
-                self.owned[name] = self.clock()
+            if slot_b and self.slot_b_lock.locked():
+                self.slot_b_lock.release()
 
     async def maintain(self) -> None:
         # Same lock order as inference: inference lock, then admission guard.
         # No polling, prewarming or unloading a model at all on an empty idle backend.
-        if not self.budgets.enabled or not self.budgets.exclusive_ollama or not self.owned or self.inference_lock.locked():
+        if not self.budgets.enabled or not self.budgets.exclusive_ollama or self.inference_lock.locked():
             return
         async with self.inference_lock, self.guard:
             if self.active:
                 return
             sample = self.monitor.read()
             pressure = sample.memory_pressure in {'warning', 'critical'} or self.memory_reason(sample) is not None
-            for name, used in list(self.owned.items()):
+            if pressure:
+                try:
+                    await self.refresh_models()
+                except KnowledgeError:
+                    self.counts['residency_unavailable'] += 1
+                    return
+            candidates = dict(self.owned)
+            if pressure:
+                candidates.update({row['name']:self.clock() for row in self.models
+                                   if row['name'] in SLOT_B_MODELS})
+            for name, used in list(candidates.items()):
+                if name == SLOT_A_MODEL:
+                    continue
                 if pressure or self.clock()-used >= self.budgets.idle_seconds:
                     try:
                         async with asyncio.timeout(2):
@@ -485,6 +553,9 @@ class ResourceManager:
         except KnowledgeError:
             rows = None
         sample = self.monitor.read()
+        slot_a_resident = any(r['name'] == SLOT_A_MODEL for r in self.models)
+        slot_b_resident = self.slot_b_model is not None and any(
+            r['name'] == self.slot_b_model for r in self.models)
         return {'host':asdict(sample),
                 'policy':{'enabled':self.budgets.enabled,'exclusive_ollama':self.budgets.exclusive_ollama,
                           'reserve_bytes':self.budgets.reserve_mb*MIB,
@@ -497,6 +568,14 @@ class ResourceManager:
                              'models':[r for r in self.models if r['name'] in self.managed_models],
                              'unmanaged_count':sum(r['name'] not in self.managed_models for r in self.models)},
                 'active_model_requests':sum(self.active.values()),'reserved_bytes':sum(self.reservations.values()),
+                'slots':{'slot_a':{'model':SLOT_A_MODEL,
+                                   'state':'pinned' if slot_a_resident and SLOT_A_MODEL in self.owned else 'resident' if slot_a_resident else 'unloaded' if self.residency_available else 'unknown',
+                                   'resident':slot_a_resident,'pinned':SLOT_A_MODEL in self.owned},
+                         'slot_b':{'model':self.slot_b_model,
+                                   'state':'active' if self.slot_b_model in self.active else 'resident' if slot_b_resident else 'unloaded' if self.residency_available else 'unknown',
+                                   'resident':slot_b_resident,'models':sorted(SLOT_B_MODELS)},
+                         'memory_pressure':sample.memory_pressure,
+                         'estimated_mosaic_ram_bytes':sum(r['size_bytes'] for r in self.models if r['name'] in self.managed_models)},
                 'counters':dict(self.counts),'last_reason':self.last_reason,
                 'admission_diagnostics':{'version':1,'last_decision':self.last_model_admission,
                     'last_voice_decision':self.last_voice_admission,

@@ -1,5 +1,14 @@
 # Command reference
 
+## Phase 1A-1 verification
+
+From the `MOSAIC-v2` root run `backend/.venv/bin/python -m pytest -q -c
+backend/pyproject.toml -m 'not integration'`, then
+`backend/.venv/bin/python scripts/export_frontend_contract.py --check`,
+`pnpm --dir frontend/particle-preview typecheck`, `pnpm --dir
+frontend/particle-preview test:integration`, and Cargo check/test in `src-tauri/`.
+Recorded results are in [project state](../PROJECT_STATE.md).
+
 **Current spoken-note fixture check:** from the permanent native worktree run (cd frontend/particle-preview && npm run typecheck && npm run test:integration) and backend/.venv/bin/python -m pytest backend/tests/test_identity_policy.py backend/tests/test_personal_productivity.py -q. These use synthetic note content and no device or model inference. The [native owner procedure](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#spoken-note-owner-check--pending-rebuilt-native-launch) requires closing the earlier app, a verified build, and fresh approval before a new application launch. Do not use the superseded Arm wake procedure while wake is deferred.
 
 **Current fixture/build checks:** from the permanent native worktree, run `(cd frontend/particle-preview && npm run typecheck && npm run test:integration && npm run build)`, `backend/.venv/bin/python -m pytest scripts/acceptance/test_i11_native_real_backend.py scripts/acceptance/test_i11_native_services.py backend/tests/test_personal_productivity.py backend/tests/test_voice.py backend/tests/test_voice_reliability.py -q`, `cargo test --manifest-path src-tauri/Cargo.toml --quiet`, and `cargo build --manifest-path src-tauri/Cargo.toml --quiet`. These use synthetic data and no device. The explicit future personal launch command is in [owner acceptance](../integration/I11_NATIVE_REAL_ACCEPTANCE.md#combined-notes-and-voice-owner-check--pending-fresh-launch-approval); `AGENTS.md` requires a fresh approval for each application launch.
