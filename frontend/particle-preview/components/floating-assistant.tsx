@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { ArrowUp, ArrowUpRight, MessageSquare, Mic, MicOff, Minus, Pin, PinOff, Square } from 'lucide-react'
 import { nativeControl, nativeDragControl } from '@/lib/native-assistant'
+import {useBrainLifecycle} from '@/lib/power/use-brain-lifecycle'
+import {brainVisualState,brainStateLabels} from '@/lib/orb/brain-lifecycle'
 import { useChat } from './chat/state'
 import { ModelChoice } from './chat/model-choice'
 import { microphoneLabel } from './voice/live-panel'
@@ -32,6 +34,7 @@ const wakeStatus: Record<string, string> = {
 
 export function FloatingAssistant({ pinned, liveVoice, voice, message, onMessage, onSubmit, onKeyDown, onOpenSection }: Props) {
   const chat = useChat()
+  const brainState=brainVisualState(useBrainLifecycle())
   const [composerOpen, setComposerOpen] = useState(false)
   const input = useRef<HTMLTextAreaElement>(null)
   const chatButton = useRef<HTMLButtonElement>(null)
@@ -44,14 +47,14 @@ export function FloatingAssistant({ pinned, liveVoice, voice, message, onMessage
     Boolean(voice.wake?.microphone_active || voice.wake?.microphone_owner || voice.microphoneIssue)
   )
   const stopping = voiceBusy || chat.generating
-  const status = chat.pendingAction ? 'Approval needed'
+  const status = brainState==='shutting_down'?brainStateLabels[brainState]:chat.pendingAction ? 'Approval needed'
     : voice.rearming ? 'Preparing to listen again'
     : voice.micTesting ? 'Testing microphone'
     : (voiceBusy || voice.state.phase === 'deferred' || voice.state.phase === 'error') && voiceStatus[voice.state.phase] ? voiceStatus[voice.state.phase]
     : chat.generating ? 'Responding'
     : chat.busy ? 'Working'
     : voice.wakeEnabled ? wakeStatus[voice.wakeStatus] ?? 'Hey MOSAIC enabled'
-    : chat.unlocked ? 'Ready' : 'Unlock in MOSAIC'
+    : chat.unlocked ? brainState?brainStateLabels[brainState]:'Ready' : 'Unlock in MOSAIC'
   const voiceError = voice.state.reason === 'microphone_busy' ? 'Microphone in use. Stop the other MOSAIC recording first.'
     : voice.state.reason === 'no_speech' ? 'No speech detected. Try Listen again.'
     : voice.state.reason === 'resource_deferred' ? voice.answer ? 'Answer saved. Speech paused by memory protection.' : 'Memory protection paused this request.'
@@ -68,7 +71,7 @@ export function FloatingAssistant({ pinned, liveVoice, voice, message, onMessage
     chatButton.current?.focus()
   }
 
-  return <section className="floating-assistant-controls" aria-label="Floating assistant">
+  return <section data-brain-state={brainState??'unknown'} className="floating-assistant-controls" aria-label="Floating assistant">
     <FloatingDragGrip/>
     <div className="floating-content">
       <div className="floating-feedback">

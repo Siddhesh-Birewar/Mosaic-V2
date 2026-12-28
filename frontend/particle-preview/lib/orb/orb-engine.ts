@@ -18,7 +18,7 @@ import {
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '../native-lifecycle';
 import { silhouetteIntervalMs } from './mask-cadence';
 
-export type OrbVisualMode = 'idle' | 'listening' | 'thinking' | 'speaking' | 'transcribing' | 'error';
+export type OrbVisualMode = import('./brain-lifecycle').BrainVisualState | 'idle' | 'listening' | 'thinking' | 'speaking' | 'transcribing' | 'error';
 export type OrbRendererName = 'WebGL2' | 'Canvas 2D';
 
 export interface OrbEngineStats {
@@ -61,6 +61,7 @@ export interface OrbEngine {
 }
 
 const AMPLITUDE: Record<OrbVisualMode, number> = {
+  idle_zero_gb: 0.004, booting_brain: 0.045, brain_ready: 0.016, pressure_warning: 0.025, shutting_down: 0.002,
   idle: 0.012,
   listening: 0.075,
   thinking: 0.04,
@@ -70,6 +71,7 @@ const AMPLITUDE: Record<OrbVisualMode, number> = {
 };
 
 const VELOCITY: Record<OrbVisualMode, number> = {
+  idle_zero_gb: 0.025, booting_brain: 0.45, brain_ready: 0.09, pressure_warning: 0.12, shutting_down: 0.012,
   idle: 0.07,
   listening: 0.25,
   thinking: 0.7,

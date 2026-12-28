@@ -32,6 +32,10 @@ export async function handle(request:Request, fetcher:typeof fetch=fetch):Promis
   if (!config.token) return fail('configuration',503);
   let body:Record<string,unknown>;
   try {body=await jsonBody(request,512);} catch {return fail('invalid_body');}
+  if ('operation' in body) {
+    if(body.operation!=='shutdown'||Object.keys(body).length!==1)return fail('invalid_request');
+    body={op:'shutdown'};
+  }
   if (typeof body.op!=='string' || !Object.hasOwn(paths,body.op)) return fail('invalid_request');
   const op=body.op as keyof typeof paths;
   const option=op==='boot'?'warm_heavy':op==='sleep'?'include_pinned':null;

@@ -522,7 +522,7 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
               <span className="mode-select-icon"><Sparkles /></span><span>{mode === 'focus' ? 'Exit focus' : 'Focus'}</span>
             </button>
           </div>
-          {!native.floating && mode !== 'focus' && <BrainStatus ready={connection.mode === 'live' && !!backend?.health.ok && chat.desktop && chat.unlocked && !chat.demo} />}
+          {<BrainStatus visible={!native.floating && mode !== 'focus'} ready={connection.mode === 'live' && !!backend?.health.ok && chat.desktop && chat.unlocked && !chat.demo} />}
         </header>
         {!native.floating && mode !== 'focus' && <>
           <nav className="workspace-subtabs" aria-label={`${activeView.label} workspaces`}>

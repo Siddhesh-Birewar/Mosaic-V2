@@ -12,3 +12,11 @@ export function observeDecorativeVisibility(listener: () => void): () => void {
     window.removeEventListener('mosaic-native-visibility', listener)
   }
 }
+
+export type QuitBridge = { invoke:(command:'request_clean_quit')=>Promise<unknown> };
+export async function requestCleanQuit(bridge?:QuitBridge|null):Promise<'native_quit_requested'|'browser_only'|'native_quit_failed'> {
+  const native=bridge===undefined && typeof window!=='undefined'
+    ? (window as Window & {__TAURI_INTERNALS__?:QuitBridge}).__TAURI_INTERNALS__ : bridge;
+  if(!native)return 'browser_only';
+  try{await native.invoke('request_clean_quit');return 'native_quit_requested';}catch{return 'native_quit_failed';}
+}

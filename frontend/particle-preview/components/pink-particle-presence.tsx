@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Circle, RotateCcw, Sparkles } from 'lucide-react'
 import { createOrbEngine, type OrbEngine, type OrbVisualMode } from '@/lib/orb/orb-engine'
+import {useBrainLifecycle} from '@/lib/power/use-brain-lifecycle'
+import {brainVisualState} from '@/lib/orb/brain-lifecycle'
 import { decorativeRenderingPaused, observeDecorativeVisibility } from '@/lib/native-lifecycle'
 
 type AssistantState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'executing' | 'approval' | 'sleeping'
@@ -34,6 +36,8 @@ function qualityFor(mode: GraphicsMode) {
 
 /** Pink particle face and orb from Folder 1, rendered through its lifecycle-safe canvas engine. */
 export function PinkParticlePresence({ state, graphicsMode, adaptiveScale, reducedMotion, microphoneLevelRef, silhouetteCanvasRef, orbMode, onToggleOrbMode }: PinkParticlePresenceProps) {
+  const brainState=brainVisualState(useBrainLifecycle())
+  const mode:OrbVisualMode = brainState==='shutting_down' || brainState==='booting_brain' ? brainState : state!=='idle'&&state!=='sleeping' ? visualMode(state) : brainState??visualMode(state)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<OrbEngine | null>(null)
   const [available, setAvailable] = useState(true)
@@ -48,7 +52,7 @@ export function PinkParticlePresence({ state, graphicsMode, adaptiveScale, reduc
     else {
       engine.setSimulationQuality(qualityFor(graphicsMode))
       engine.setAdaptiveQuality(adaptiveScale)
-      engine.setVoiceMode(visualMode(state))
+      engine.setVoiceMode(mode)
       engine.setSimulatedLevel(0)
     }
     return () => {
@@ -60,8 +64,8 @@ export function PinkParticlePresence({ state, graphicsMode, adaptiveScale, reduc
   }, [])
 
   useEffect(() => {
-    engineRef.current?.setVoiceMode(visualMode(state))
-  }, [state])
+    engineRef.current?.setVoiceMode(mode)
+  }, [mode])
 
   useEffect(() => {
     engineRef.current?.setSimulationQuality(qualityFor(graphicsMode))

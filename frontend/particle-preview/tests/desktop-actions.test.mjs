@@ -90,3 +90,11 @@ test('wake source transports a bounded execution trace without a fallback tool c
   assert.equal(body.wake_trace.unreviewed,undefined);
   Object.assign(process.env,saved);
 });
+test('desktop shutdown receipt survives projection but unverified lifecycle fields do not',async()=>{
+ const session=setup();
+ const lifecycle={status:'shutdown_requested',sqlite_checkpointed:true,workers_reaped:true,evicted_models:[],warnings:[],debug:'withheld'};
+ const result=await handle(request(session,submit),async()=>Response.json({handled:true,status:'completed',conversation_id:id,reply:'Cleanup requested.',lifecycle}));
+ assert.equal(result.status,200);const value=await result.json();assert.equal(value.lifecycle.status,'shutdown_requested');assert.equal(value.lifecycle.debug,undefined);
+ const bad=await handle(request(session,{...submit,requestId:'00000000-0000-4000-8000-000000000003'}),async()=>Response.json({handled:true,status:'completed',conversation_id:id,reply:'Cleanup requested.',lifecycle:{status:'shutdown_requested'}}));
+ assert.equal(bad.status,502);
+});

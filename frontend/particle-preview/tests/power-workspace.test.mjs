@@ -75,3 +75,10 @@ test('oversized and corrupt receipts fail as protocol errors; aborts have a safe
  const result=await handle(request,async(_,options)=>{options.signal.throwIfAborted();return Response.json({slots});});
  assert.equal(result.status,503);assert.deepEqual(await result.json(),{error:'cancelled_or_timeout'});
 });
+test('shutdown operation alias is exact and cannot carry other fields or paths',async()=>{
+ let calls=0;
+ const fake=async(url,options)=>{calls++;assert.equal(url,'http://127.0.0.1:8000/power/shutdown');assert.deepEqual(JSON.parse(options.body),{});return Response.json({status:'shutdown_requested',sqlite_checkpointed:true,workers_reaped:true,evicted_models:[],warnings:[]});};
+ assert.equal((await handle(req({operation:'shutdown'}),fake)).status,200);
+ for(const body of [{operation:'boot'},{operation:'shutdown',op:'boot'},{operation:'shutdown',url:'arbitrary'}])assert.equal((await handle(req(body),fake)).status,400);
+ assert.equal(calls,1);
+});

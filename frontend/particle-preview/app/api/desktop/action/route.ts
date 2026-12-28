@@ -1,3 +1,4 @@
+import { shutdownReceipt,type ShutdownReceipt } from '../../../../lib/power/receipt.ts';
 import { createHash } from 'node:crypto';
 import { configuration } from '../../../../lib/integration/server.ts';
 import { boundary, enabled, grant, headers, jsonBody, state } from '../../../../lib/chat/session.ts';
@@ -8,11 +9,13 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status, headers });
-type ActionReply = { handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string; shortcut_outcome?: string; wake_trace?:WakeActionTrace };
+type ActionReply = { lifecycle?: ShutdownReceipt; handled: boolean; status: 'not_handled' | 'approval_required' | 'completed'; conversation_id?: string; reply?: string; ticket?: string; prompt?: string; shortcut_outcome?: string; wake_trace?:WakeActionTrace };
 
 function decode(value: unknown): ActionReply {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('protocol');
   const data = value as Record<string, unknown>;
+  const lifecycle=data.lifecycle===undefined|| (data.lifecycle as Record<string,unknown>)?.status!=='shutdown_requested'?null:shutdownReceipt(data.lifecycle);
+  if ((data.lifecycle as Record<string,unknown>)?.status==='shutdown_requested'&&!lifecycle) throw Error('protocol');
   const trace = data.wake_trace as Partial<WakeActionTrace>|undefined;
   const diagnostic = trace && typeof trace.normalized==='string' && trace.normalized.length<=400 &&
     (trace.action===null||(typeof trace.action==='string'&&/^[a-z_]{1,80}$/.test(trace.action))) &&
@@ -24,7 +27,7 @@ function decode(value: unknown): ActionReply {
   if (data.handled === false && data.status === 'not_handled') return { handled: false, status: 'not_handled', ...diagnostic };
   if (data.handled !== true || !uuid(data.conversation_id)) throw Error('protocol');
   if (data.status === 'completed' && typeof data.reply === 'string' && data.reply.length <= 1000 && data.reply.trim())
-    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply, ...diagnostic,
+    return { handled: true, status: 'completed', conversation_id: data.conversation_id, reply: data.reply, ...(lifecycle?{lifecycle}:{}), ...diagnostic,
       ...(['verified','submitted','failed','permission_denied','declined'].includes(String(data.shortcut_outcome)) ? {shortcut_outcome:String(data.shortcut_outcome)} : {}) };
   if (data.status === 'approval_required' && typeof data.ticket === 'string' && /^[A-Za-z0-9_-]{20,40}$/.test(data.ticket) && typeof data.prompt === 'string' && data.prompt.length <= 240)
     return { handled: true, status: 'approval_required', conversation_id: data.conversation_id, ticket: data.ticket, prompt: data.prompt, ...diagnostic };

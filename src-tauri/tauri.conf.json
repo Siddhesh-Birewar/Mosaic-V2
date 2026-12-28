@@ -9,7 +9,25 @@
   "app": {
     "windows": [],
     "security": {
-      "capabilities": []
+      "capabilities": [
+        {
+          "identifier": "clean-quit-only",
+          "description": "Only the fixed cleanup-and-exit command for the authenticated native view.",
+          "local": false,
+          "webviews": [
+            "main"
+          ],
+          "remote": {
+            "urls": [
+              "http://127.0.0.1:3162/native",
+              "http://127.0.0.1:3163/native"
+            ]
+          },
+          "permissions": [
+            "allow-request-clean-quit"
+          ]
+        }
+      ]
     },
     "macOSPrivateApi": true
   },

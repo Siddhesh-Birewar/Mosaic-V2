@@ -12,6 +12,27 @@ use tauri::{
     WebviewUrl, WebviewWindowBuilder,
 };
 
+#[derive(Default)]
+struct CleanQuitGuard {
+    requested: std::sync::atomic::AtomicBool,
+    stage: Arc<AtomicU8>,
+    port: u16,
+}
+impl CleanQuitGuard {
+    fn begin(&self, authorized: bool) -> Result<bool, &'static str> {
+        if !authorized { return Err("clean_quit_forbidden"); }
+        Ok(self.requested.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_ok())
+    }
+}
+#[tauri::command]
+fn request_clean_quit(app: tauri::AppHandle, webview: tauri::Webview) -> Result<(), &'static str> {
+    let guard = app.state::<CleanQuitGuard>();
+    let authorized = webview.label() == "main" && guard.stage.load(Ordering::SeqCst) == 3
+        && webview.url().map(|url| allowed_navigation(&url, guard.port)).unwrap_or(false);
+    if guard.begin(authorized)? { app.exit(0); }
+    Ok(())
+}
+
 const FRONTEND_ORIGIN: &str = "http://127.0.0.1:3162/native";
 
 fn valid_desktop_session(value: &str) -> bool {
@@ -286,6 +307,7 @@ fn main() {
     let frontend_url = origin.parse().expect("fixed native URL must parse");
 
     let outcome = tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![request_clean_quit])
         .setup(move |app| {
             let handle=app.handle().clone();
             let inspection = cfg!(debug_assertions) && real_mode && desktop_session.is_some()
@@ -298,6 +320,7 @@ fn main() {
             let start_orb = fixture_mode && !error_page && std::env::var("MOSAIC_NATIVE_FLOATING_FIXTURE").as_deref()==Ok("1");
             let (loaded, bootstrap) = mpsc::channel();
             let stage = Arc::new(AtomicU8::new(0));
+            app.manage(CleanQuitGuard { stage: stage.clone(), port: frontend_port, ..Default::default() });
             let gate = stage.clone();
             let progress = stage.clone();
             let initial_url = if desktop {
@@ -590,7 +613,8 @@ fn main() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!());
+        .build(tauri::generate_context!())
+        .map(|app| app.run_return(|_, _| {}));
     #[cfg(debug_assertions)]
     if let Some(mut child) = managed_child.take() {
         drop(child.stdin.take());
@@ -617,6 +641,15 @@ mod tests {
         allowed_error_navigation, allowed_navigation, permission_response, valid_desktop_session,
     };
     use tauri::webview::{PermissionKind, PermissionResponse};
+
+    #[test]
+    fn clean_quit_is_authorized_and_one_shot() {
+        let guard = super::CleanQuitGuard::default();
+        assert_eq!(guard.begin(false), Err("clean_quit_forbidden"));
+        assert_eq!(guard.begin(true), Ok(true));
+        assert_eq!(guard.begin(true), Ok(false));
+        assert_eq!(guard.begin(false), Err("clean_quit_forbidden"));
+    }
 
     #[test]
     fn desktop_authority_is_exact_random_hex_only() {
