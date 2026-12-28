@@ -30,7 +30,8 @@ from app.api.native_wake import router as native_wake_router
 from app.api.live_capture import router as live_capture_router
 from app.api.text_notes import router as text_notes_router
 from app.api.shortcuts import router as shortcuts_router
-from app.api.power import router as power_router
+from app.api.power import router as power_router, desktop_power_router
+from app.api.power import PowerLifecycle
 from app.personal.live_capture import LiveCapture
 from app.display_awake import DisplayAwake
 from app.api.knowledge import router as knowledge_router
@@ -62,6 +63,42 @@ from app.tools.builtin.files import FileAccess
 from app.tools.builtin.registry import build_registry
 from app.tools.builtin.applications import installed_application_path
 from app.tools.executor import ToolExecutor
+
+
+class RequestTaskRegistry:
+    """Tracks HTTP request tasks so explicit owner shutdown can cancel work."""
+
+    def __init__(self) -> None:
+        self.tasks: set[asyncio.Task] = set()
+
+    async def __call__(self, app, scope, receive, send) -> None:
+        if scope['type'] != 'http':
+            await app(scope, receive, send)
+            return
+        task = asyncio.current_task()
+        if task is None:
+            await app(scope, receive, send)
+            return
+        self.tasks.add(task)
+        try:
+            await app(scope, receive, send)
+        finally:
+            self.tasks.discard(task)
+
+    async def cancel_others(self, current: asyncio.Task | None) -> None:
+        tasks = [task for task in self.tasks if task is not current and not task.done()]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+
+class RequestTaskRegistryMiddleware:
+    def __init__(self, app, registry: RequestTaskRegistry) -> None:
+        self.app, self.registry = app, registry
+
+    async def __call__(self, scope, receive, send) -> None:
+        await self.registry(self.app, scope, receive, send)
 
 
 def create_app(settings: Settings | None = None, ollama: OllamaClient | None = None) -> FastAPI:
@@ -105,6 +142,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.live_capture = LiveCapture(app.state, Path(config.database_path).absolute().parent/'capture-sessions')
             app.state.voice_requests = {}
             app.state.voice_cancelled_sessions = {}
+            app.state.request_tasks = app.state._request_task_registry
             app.state.stt = WhisperCpp(config.whisper_executable, config.whisper_model)
             if expiry := getattr(app.state,'native_wake_expiry',None):
                 from app.voice.native_wake import NativeWake
@@ -169,6 +207,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
             app.state.resources.start()
             app.state.automation.start()
             cleanup.push_async_callback(app.state.live_capture.close)
+            app.state.power_lifecycle = PowerLifecycle(app.state)
             yield
 
     # MOSAIC exposes only explicit, authenticated local diagnostics. Ambient OTel
@@ -177,6 +216,8 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
         telemetry={'tracing':False, 'metrics':False, 'logs':False,
                    'operation_spans':False, 'auto_configure':False})
     app.add_middleware(LocalHTTPBoundary)
+    app.state._request_task_registry = RequestTaskRegistry()
+    app.add_middleware(RequestTaskRegistryMiddleware, registry=app.state._request_task_registry)
     app.state.service_instance = str(uuid4())
 
     @app.exception_handler(KnowledgeError)
@@ -211,6 +252,7 @@ def create_app(settings: Settings | None = None, ollama: OllamaClient | None = N
     app.include_router(text_notes_router)
     app.include_router(shortcuts_router)
     app.include_router(power_router)
+    app.include_router(desktop_power_router)
     app.include_router(knowledge_router)
     app.include_router(projects_router)
     app.include_router(plugins_router)

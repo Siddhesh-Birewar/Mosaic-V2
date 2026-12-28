@@ -161,6 +161,15 @@ class OllamaClient:
             "keep_alive": 0,
         })
 
+    async def prewarm_model(self, model: str, keep_alive: str | int) -> dict[str, Any]:
+        """Load a configured model without running an inference prompt."""
+        return await self._request("POST", "/api/generate", json={
+            "model": model,
+            "prompt": "",
+            "stream": False,
+            "keep_alive": keep_alive,
+        })
+
     async def chat(
         self,
         model: str,

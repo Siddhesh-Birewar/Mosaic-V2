@@ -234,5 +234,13 @@ class Database:
             finally:
                 self._release()
 
+    def checkpoint(self) -> bool:
+        """Checkpoint the persistent WAL before an owner-requested shutdown."""
+        with self._lock:
+            result = self.connection.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
+            # SQLite reports (0, -1, -1) when this database is not in WAL mode.
+            # A busy WAL (first result nonzero) means the checkpoint was incomplete.
+            return bool(result and result[0] == 0)
+
 
 __all__ = ["Database", "DatabaseOwnershipError", "default_database_path"]

@@ -32,6 +32,14 @@ def route_intent(message: str) -> DesktopIntent | None:
         return None
     text = canonical_alias(text)
     lowered = text.casefold()
+    if lowered == 'boot brain':
+        return DesktopIntent('power_boot', {}, 'Wake MOSAIC and pin the fast model')
+    if lowered in {'sleep brain', 'free memory'}:
+        return DesktopIntent('power_sleep', {'include_pinned': False}, 'Release the heavy model slot')
+    if lowered in {'unload models', 'free ram'}:
+        return DesktopIntent('power_sleep', {'include_pinned': True}, 'Unload all MOSAIC models')
+    if lowered == 'quit mosaic':
+        return DesktopIntent('power_shutdown', {}, 'Safely shut down MOSAIC')
     if lowered == 'start ollama':
         return DesktopIntent('applications_launch', {'application':'Ollama'}, 'Open Ollama')
     volume = re.fullmatch(r'(?:set|change) (?:my |the )?(?:system |mac )?volume(?: to)? (\d{1,3})(?: ?%| percent)?', lowered)

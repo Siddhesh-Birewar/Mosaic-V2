@@ -297,6 +297,28 @@ async def submit(body: Submit, request: Request, x_mosaic_action_scope: str | No
         return _wake_trace({'handled': False, 'status': 'not_handled'}, body.source, body.text,
                            None, 'not_checked', 'unmatched', started)
     conversation = _conversation(request, body.conversation_id, body.model)
+    if intent.tool_id in {'power_boot', 'power_sleep', 'power_shutdown'}:
+        try:
+            power = request.app.state.power_lifecycle
+            if intent.tool_id == 'power_boot':
+                value = await power.boot()
+                reply = ('MOSAIC is ready with the fast model pinned.' if value['status'] == 'ready'
+                         else 'MOSAIC could not safely boot the fast model; resource admission or the local model service is unavailable.')
+                outcome = 'verified' if value['status'] == 'ready' else 'failed'
+            elif intent.tool_id == 'power_sleep':
+                value = await power.sleep(bool(intent.arguments['include_pinned']))
+                reply = 'MOSAIC released its model memory.'
+                outcome = 'verified'
+            else:
+                value = await power.shutdown()
+                reply = 'MOSAIC completed its shutdown cleanup request.' if value['workers_reaped'] else 'MOSAIC shutdown cleanup finished with items that could not be verified.'
+                outcome = 'verified' if value['workers_reaped'] and value['sqlite_checkpointed'] else 'failed'
+            receipt = _persist(request, conversation.id, body.text, reply)
+            receipt['lifecycle'] = value
+            receipt = _shortcut_receipt(request, receipt, body.shortcut_id, body.shortcut_revision, body.source, outcome)
+            return _wake_trace(receipt, body.source, body.text, intent.tool_id, 'authorized', outcome, started)
+        except KnowledgeError as exc:
+            raise HTTPException(status_code=exc.status, detail=exc.code) from exc
     if intent.tool_id is None:
         reply = _persist(request, conversation.id, body.text, intent.label)
         return _wake_trace(reply, body.source, body.text, None, 'not_checked', 'clarification', started)

@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Callable, AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, replace
 import asyncio
 import ctypes
 import json
@@ -194,6 +194,7 @@ class ResourceManager:
         self.active: Counter[str] = Counter()
         self.owned: dict[str, float] = {}
         self.slot_b_model: str | None = None
+        self.lifecycle_blocked = False
         self.counts: Counter[str] = Counter()
         self.last_reason: str | None = None
         self.models: list[dict] = []
@@ -205,6 +206,50 @@ class ResourceManager:
         self.last_model_admission: dict[str, Any] | None = None
         self.last_voice_admission: dict[str, Any] | None = None
         self.task: asyncio.Task | None = None
+
+    def mark_owned(self, model: str) -> None:
+        """Record a model loaded by an explicit MOSAIC lifecycle operation."""
+        if model not in self.managed_models:
+            self.deny('resource_model_unmanaged')
+        self.owned[model] = self.clock()
+        if model in SLOT_B_MODELS:
+            self.slot_b_model = model
+
+    def forget_model(self, model: str) -> None:
+        self.owned.pop(model, None)
+        if model == self.slot_b_model:
+            self.slot_b_model = None
+
+    async def evict_models(self, models: set[str], *, require_idle: bool = False,
+                           persist_block: bool = False) -> list[str]:
+        """Evict only exact configured model names and clear their ownership."""
+        evicted: list[str] = []
+        async with self.guard:
+            if require_idle and self.active:
+                self.deny('resource_model_busy')
+            self.lifecycle_blocked = True
+        acquired = False
+        try:
+            await self.slot_b_lock.acquire()
+            acquired = True
+            residents = await self.ollama.running_models()
+            resident_names = {(row.get('name') or row.get('model')) for row in residents
+                              if isinstance(row, dict)}
+            for model in sorted(models & resident_names):
+                if model not in self.managed_models:
+                    continue
+                await self.ollama.unload_model(model)
+                self.forget_model(model)
+                evicted.append(model)
+            for model in models - resident_names:
+                self.forget_model(model)
+        finally:
+            if acquired:
+                self.slot_b_lock.release()
+            if not persist_block:
+                async with self.guard:
+                    self.lifecycle_blocked = False
+        return evicted
 
     def deny(self, code: str) -> None:
         self.counts[code] += 1
@@ -382,7 +427,8 @@ class ResourceManager:
         return f'{seconds:g}s'
 
     def model_decision(self, name: str, sample: HostSample, rows: list[dict],
-                       *, context_window: int | None = None, require_resident: bool = False) -> dict[str, Any]:
+                       *, context_window: int | None = None, require_resident: bool = False,
+                       allow_warning: bool = False, allow_resident_pressure: bool = False) -> dict[str, Any]:
         resident_row = next((row for row in rows if row['name'] == name), None)
         resident = resident_row is not None
         reported_context = resident_row.get('context_window_tokens') if resident_row else None
@@ -398,8 +444,11 @@ class ResourceManager:
                   'resource_model_unmanaged' if name not in self.managed_models else
                   'resource_shared_context_mismatch' if context_change and not self.budgets.exclusive_ollama else
                   'resource_model_budget_unknown' if additional is None else
-                  self.memory_reason(sample, self.budgets.request_mb*MIB+additional))
-        if not reason and not resident and sample.memory_pressure != 'normal':
+                  self.memory_reason(replace(sample, memory_pressure='normal')
+                                     if allow_resident_pressure and resident else sample,
+                                     self.budgets.request_mb*MIB+additional))
+        if not reason and not resident and sample.memory_pressure != 'normal' and not (
+                allow_warning and sample.memory_pressure == 'warning'):
             reason = 'resource_memory_pressure'
         if not reason and not resident and sample.cpu_percent is None:
             reason = 'resource_telemetry_unavailable'
@@ -420,7 +469,8 @@ class ResourceManager:
 
     @asynccontextmanager
     async def model(self, name: str, keep_alive: str | int, *, context_window: int | None = None,
-                    require_resident: bool = False) -> AsyncIterator[ModelLease]:
+                    require_resident: bool = False, allow_warning: bool = False,
+                    allow_resident_pressure: bool = False) -> AsyncIterator[ModelLease]:
         if not self.budgets.enabled:
             yield ModelLease(self, 0, name, keep_alive)
             return
@@ -431,6 +481,8 @@ class ResourceManager:
         identity: int | None = None
         try:
             async with self.guard:
+                if self.lifecycle_blocked:
+                    self.deny('resource_lifecycle_shutdown')
                 if name not in self.managed_models:
                     self.deny('resource_model_unmanaged')
                 rows = await self.refresh_models()
@@ -443,7 +495,9 @@ class ResourceManager:
                                       if slot_b else rows)
                 decision = self.model_decision(name, sample, rows_for_admission,
                                                context_window=context_window,
-                                               require_resident=require_resident)
+                                               require_resident=require_resident,
+                                               allow_warning=allow_warning and name == SLOT_A_MODEL,
+                                               allow_resident_pressure=allow_resident_pressure and name == SLOT_A_MODEL)
                 self.last_model_admission = decision
                 if decision['reason']:
                     self.deny('resource_deferred' if slot_b and sample.memory_pressure in {'warning', 'critical'}

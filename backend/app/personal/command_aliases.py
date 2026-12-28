@@ -2,6 +2,16 @@
 import re
 
 ALIASES = {
+    'boot yourself': 'boot brain',
+    'wake up brain': 'boot brain',
+    'warm up brain': 'boot brain',
+    'sleep brain': 'sleep brain',
+    'unload models': 'unload models',
+    'free memory': 'free memory',
+    'free ram': 'free ram',
+    'quit yourself': 'quit mosaic',
+    'shut down yourself': 'quit mosaic',
+    'shut down': 'quit mosaic',
     'check battery': 'battery',
     'मेरी बैटरी कितनी है': 'battery',
     'मेरी बेट्री कितनी है': 'battery',
