@@ -51,9 +51,8 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
           or database.is_symlink() or database.parent.is_symlink() or database.parent.resolve() != root / 'data'):
         raise ValueError('invalid_disposable_database')
     base = ResourceBudgets()
-    resources = replace(base, enabled=True, exclusive_ollama=False,
-                        reserve_mb=4096, request_mb=512,
-                        model_mb={**base.model_mb, MODEL: 3072})
+    resources = replace(base, enabled=True, exclusive_ollama=True,
+                        reserve_mb=4096, request_mb=512)
     voice = env.get('MOSAIC_NATIVE_VOICE_ACCEPTANCE') == '1'
     executable = Path('/opt/homebrew/bin/whisper-cli')
     voice_model = Path(pwd.getpwuid(os.getuid()).pw_dir) / 'AI-Models/Whisper/ggml-small.bin'
@@ -74,16 +73,12 @@ def acceptance_settings(env: Mapping[str, str]) -> Settings:
         database_path=str(database),
         ollama_url='http://127.0.0.1:11434',
         primary_model=MODEL,
-        allowed_models=(MODEL, 'qwen3:8b', 'gpt-oss:20b') if personal else (MODEL,),
+        allowed_models=(MODEL, 'qwen3.5:9b') if personal else (MODEL,),
         model_profiles={
             MODEL: ModelRuntimeProfile(context_window=4096, max_output_tokens=128,
                                        prompt_safety_tokens=512, disable_thinking=True),
-            **({
-                'qwen3:8b': ModelRuntimeProfile(context_window=4096, max_output_tokens=384,
-                                               prompt_safety_tokens=512, disable_thinking=True),
-                'gpt-oss:20b': ModelRuntimeProfile(context_window=4096, max_output_tokens=512,
-                                                  prompt_safety_tokens=512),
-            } if personal else {}),
+            **({'qwen3.5:9b': ModelRuntimeProfile(context_window=65536, max_output_tokens=1024,
+                                                  prompt_safety_tokens=1024)} if personal else {}),
         },
         keep_alive=f'{idle_seconds}s' if personal else '5m',
         resources=resources,

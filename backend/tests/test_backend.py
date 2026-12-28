@@ -78,6 +78,26 @@ def test_configuration_loading(monkeypatch):
     assert settings.context_limit == 8
 
 
+def test_locked_model_stack_defaults_and_overrides(monkeypatch):
+    for name in ('MOSAIC_PRIMARY_MODEL','MOSAIC_ALLOWED_MODELS','MOSAIC_EMBEDDING_MODEL','MOSAIC_OCR_MODEL'):
+        monkeypatch.delenv(name,raising=False)
+    settings=Settings.from_env()
+    assert settings.primary_model=='qwen3.5:9b'
+    assert settings.allowed_models==('qwen3:1.7b','qwen3.5:9b')
+    assert settings.embedding_model=='qwen3-embedding:0.6b'
+    assert settings.ocr_model=='mosaic-glm-ocr:native-bf16-10-9-3'
+    assert settings.model_profiles['qwen3.5:9b'].context_window==65536
+    monkeypatch.setenv('MOSAIC_PRIMARY_MODEL','custom:4b')
+    monkeypatch.setenv('MOSAIC_ALLOWED_MODELS','custom:4b,custom-fast:1b')
+    monkeypatch.setenv('MOSAIC_EMBEDDING_MODEL','custom-embed:latest')
+    monkeypatch.setenv('MOSAIC_OCR_MODEL','custom-ocr:latest')
+    overridden=Settings.from_env()
+    assert overridden.primary_model=='custom:4b'
+    assert overridden.allowed_models==('custom:4b','custom-fast:1b')
+    assert overridden.embedding_model=='custom-embed:latest'
+    assert overridden.ocr_model=='custom-ocr:latest'
+
+
 def test_health_models_and_chat():
     fake = FakeOllama()
     with TestClient(create_app(Settings(api_token="s" * 40), fake), headers=AUTH_HEADERS) as client:

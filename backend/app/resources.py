@@ -19,11 +19,24 @@ import psutil
 
 from app.knowledge.types import KnowledgeError
 from app.security.local_service import local_model_name
+from app.models.scheduling import CancellableMutex
 
 MIB = 1024 ** 2
-DEFAULT_MODEL_MB = {'gpt-oss:20b': 16384, 'qwen3:8b': 7168,
-                    'nomic-embed-text:latest': 512, 'glm-ocr:latest': 4096,
-                    'mosaic-glm-ocr:native-bf16-10-9-3': 4096}
+SLOT_A_MODEL = 'qwen3:1.7b'
+SLOT_B_MODELS = frozenset({'qwen3.5:9b', 'qwen3-embedding:0.6b',
+                           'mosaic-glm-ocr:native-bf16-10-9-3'})
+DEFAULT_MODEL_MB = {
+    # Retain explicit estimates for custom/legacy models; Settings only enables
+    # the four locked MOSAIC v2 models by default.
+    'gpt-oss:20b': 16384,
+    'qwen3:8b': 7168,
+    'nomic-embed-text:latest': 512,
+    'glm-ocr:latest': 4096,
+    'qwen3:1.7b': 2048,
+    'qwen3.5:9b': 9216,
+    'qwen3-embedding:0.6b': 1024,
+    'mosaic-glm-ocr:native-bf16-10-9-3': 2800,
+}
 
 
 @dataclass(frozen=True)

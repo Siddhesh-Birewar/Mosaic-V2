@@ -35,6 +35,15 @@ class ModelRuntimeProfile:
             raise ValueError("Model profile leaves no prompt capacity")
 
 
+def default_model_profiles() -> Mapping[str, ModelRuntimeProfile]:
+    return {
+        'qwen3:1.7b': ModelRuntimeProfile(context_window=8192, max_output_tokens=1024,
+                                         prompt_safety_tokens=512),
+        'qwen3.5:9b': ModelRuntimeProfile(context_window=65536, max_output_tokens=4096,
+                                          prompt_safety_tokens=1024),
+    }
+
+
 @dataclass(frozen=True)
 class Settings:
     ollama_url: str = "http://127.0.0.1:11434"
@@ -108,7 +117,7 @@ class Settings:
             raise ValueError("MOSAIC_CONTEXT_LIMIT must be at least 2")
         allowed_models = tuple(
             model.strip()
-            for model in os.getenv("MOSAIC_ALLOWED_MODELS", "gpt-oss:20b,qwen3:8b").split(",")
+            for model in os.getenv("MOSAIC_ALLOWED_MODELS", "qwen3:1.7b,qwen3.5:9b").split(",")
             if model.strip()
         )
         allowed_roots = tuple(
@@ -140,8 +149,8 @@ class Settings:
             mcp_config_path=os.getenv('MOSAIC_MCP_CONFIG',''),
             github_enabled=os.getenv('MOSAIC_GITHUB_ENABLED','0')=='1',
             github_token=os.getenv('MOSAIC_GITHUB_TOKEN',''),
-            embedding_model=os.getenv('MOSAIC_EMBEDDING_MODEL','nomic-embed-text:latest'),
-            ocr_model=os.getenv('MOSAIC_OCR_MODEL',cls.ocr_model),
+            embedding_model=os.getenv('MOSAIC_EMBEDDING_MODEL','qwen3-embedding:0.6b'),
+            ocr_model=os.getenv('MOSAIC_OCR_MODEL','mosaic-glm-ocr:native-bf16-10-9-3'),
             knowledge_chunk_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_CHUNK_TOKENS','500')),
             knowledge_overlap_tokens=int(os.getenv('MOSAIC_KNOWLEDGE_OVERLAP_TOKENS','75')),
             knowledge_batch_size=int(os.getenv('MOSAIC_KNOWLEDGE_BATCH_SIZE','8')),
@@ -155,7 +164,7 @@ class Settings:
             neural_min_available_mb=min_available_mb,
             tts_fallback=os.getenv("MOSAIC_TTS_FALLBACK", "0") == "1",
             ollama_url=os.getenv("MOSAIC_OLLAMA_URL", cls.ollama_url).rstrip("/"),
-            primary_model=os.getenv("MOSAIC_PRIMARY_MODEL", cls.primary_model),
+            primary_model=os.getenv("MOSAIC_PRIMARY_MODEL", "qwen3.5:9b"),
             request_timeout=timeout,
             log_level=os.getenv("MOSAIC_LOG_LEVEL", cls.log_level).upper(),
             allowed_models=allowed_models,
@@ -175,4 +184,5 @@ class Settings:
             max_tool_seconds=float(os.getenv("MOSAIC_MAX_TOOL_SECONDS", "30")),
             max_tool_iterations=int(os.getenv("MOSAIC_MAX_TOOL_ITERATIONS", "3")),
             max_orchestration_seconds=float(os.getenv("MOSAIC_MAX_ORCHESTRATION_SECONDS", "180")),
+            model_profiles=default_model_profiles(),
         )

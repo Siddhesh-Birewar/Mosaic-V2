@@ -34,13 +34,13 @@ def test_approved_qwen_profile_preserves_memory_floors_and_cold_threshold():
     })
     assert budgets.enabled is True and budgets.exclusive_ollama is False
     assert budgets.reserve_mb==4096 and budgets.request_mb==512
-    assert budgets.model_mb[QWEN_LIGHT]==3072
+    assert budgets.model_mb[QWEN_LIGHT]==2048
     assert budgets.model_mb['qwen3:8b']==7168
     assert budgets.model_mb['gpt-oss:20b']==16384
     samples=[_sample(),_sample(cpu_percent=18),_sample(cpu_percent=12)]
     blockers,summary=_preflight(samples,budgets,QWEN_LIGHT)
     assert blockers==[]
-    assert summary['base_admission_threshold_bytes']==7680*1024**2
+    assert summary['base_admission_threshold_bytes']==6656*1024**2
 
 
 def test_fixed_calibration_prompts_are_bounded_and_ordered():

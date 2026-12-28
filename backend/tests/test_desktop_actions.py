@@ -79,7 +79,7 @@ def test_exact_system_action_remains_available_when_cold_model_cannot_be_admitte
                         database_path=str(tmp_path / 'system.sqlite3'),
                         primary_model='qwen3:1.7b', allowed_models=('qwen3:1.7b',),
                         resources=ResourceBudgets(enabled=True,reserve_mb=81920,
-                                                  model_mb={'qwen3:1.7b':3072}))
+                                                  model_mb={'qwen3:1.7b':2048}))
     with TestClient(create_app(settings)) as client:
         response=client.post('/desktop/actions',json={'text':'Available memory'},headers=AUTH)
         assert response.status_code==200 and response.json()['status']=='completed'

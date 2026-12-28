@@ -59,7 +59,7 @@ def test_isolated_light_model_profile_caps_ollama_request_and_reports_effective_
     configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
         allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':profile},neural_warmup=False,
         automation_enabled=False,allowed_roots=(),allowed_applications=(),
-        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048}))
     class ReadyMonitor:
         def read(self):
             return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
@@ -110,7 +110,7 @@ def test_isolated_light_model_profile_rejects_prompt_overflow_before_model_reque
     configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
         allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':ModelRuntimeProfile(4096,128,512)},
         neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),
-        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048}))
     class ReadyMonitor:
         def read(self):
             return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
@@ -132,7 +132,7 @@ def test_isolated_light_model_profile_rejects_accumulated_conversation_context()
     configured=Settings(api_token='s'*40,database_path=':memory:',primary_model='qwen3:1.7b',
         allowed_models=('qwen3:1.7b',),model_profiles={'qwen3:1.7b':ModelRuntimeProfile(4096,128,512)},
         neural_warmup=False,automation_enabled=False,allowed_roots=(),allowed_applications=(),
-        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':3072}))
+        resources=ResourceBudgets(enabled=True,model_mb={'qwen3:1.7b':2048}))
     class ReadyMonitor:
         def read(self):
             return HostSample(sampled_at=1,total_bytes=24*1024**3,available_bytes=10*1024**3,
