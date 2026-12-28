@@ -1,5 +1,6 @@
 'use client'
 
+import { dailyViews, viewFor } from '@/lib/workspace/navigation'
 import { useNativeAssistant, nativeControl } from '@/lib/native-assistant'
 import {ShortcutsWorkspace} from '@/components/shortcuts-workspace';
 import {shortcutFeedbackEvent} from '@/lib/shortcut-binding';
@@ -169,13 +170,7 @@ type MicrophoneSession = {
   samples: Uint8Array
 }
 
-const navGroups: { title: string; items: { id: SectionId; label: string; icon: LucideIcon }[] }[] = [{title:'Workspace',items:[
- {id:'overview',label:'Home',icon:Home},{id:'chat',label:'Chat',icon:AudioLines},{id:'notes',label:'Notes',icon:FileText},
- {id:'learning',label:'Learning',icon:GraduationCap},{id:'calendar',label:'Agenda',icon:CalendarDays},
- {id:'tasks',label:'Tasks',icon:Check},{id:'capture',label:'Capture',icon:Mic},{id:'knowledge',label:'Library',icon:Library},
- {id:'memory',label:'Memory',icon:BrainCircuit},{id:'projects',label:'Projects',icon:FolderKanban},
- {id:'shortcuts',label:'Shortcuts',icon:Zap},{id:'automations',label:'Automations',icon:Workflow},{id:'plugins',label:'Plugins',icon:Plug},{id:'music',label:'Music',icon:AudioLines},{id:'voice',label:'Voice',icon:Headphones},{id:'settings',label:'Settings',icon:Settings2},
-]}]
+const dailyIcons = [AudioLines, FileText, CalendarDays, Library, Workflow]
 
 const stateOrder: AssistantState[] = ['idle', 'listening', 'thinking', 'speaking', 'executing', 'approval', 'sleeping']
 const stateLabels: Record<AssistantState, string> = {
@@ -430,7 +425,8 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
     noticeTimer.current=window.setTimeout(() => setNotice(''), 2400)
   }
 
-  const activeLabel = navGroups.flatMap((group) => group.items).find((item) => item.id === activeSection)?.label ?? 'Overview'
+  const activeView = viewFor(activeSection)
+  const activeLabel = activeView.tabs.find(tab => tab.id === activeSection)?.label ?? activeView.label
   useEffect(() => {
     setBaseAssistantState(chat.phase === 'thinking' || chat.phase === 'responding' ? 'thinking' : chat.phase === 'deferred' || chat.phase === 'error' ? 'approval' : chat.phase === 'disconnected' ? 'sleeping' : 'idle')
   }, [chat.phase])
@@ -491,16 +487,12 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
           <Search /><span>Command input</span><kbd><Command /> K</kbd>
         </button>
         <nav className="navigation-list">
-          {navGroups.map((group) => (
-            <div className="nav-group" key={group.title}>
-              <div className="nav-group-label">{group.title}</div>
-              {group.items.map(({ id, label, icon: Icon }) => (
-                <button key={id} className={`nav-item ${activeSection === id ? 'active' : ''}`} type="button" onClick={() => selectSection(id)} aria-label={label} aria-current={activeSection === id ? 'page' : undefined} title={sidebarCollapsed ? label : undefined}>
-                  <Icon /><span>{label}</span>
-                </button>
-              ))}
-            </div>
-          ))}
+          {dailyViews.map((view, index) => {
+            const Icon = dailyIcons[index]
+            return <button key={view.id} className={`nav-item ${activeView.id === view.id ? 'active' : ''}`} type="button" onClick={() => selectSection(view.tabs[0].id)} aria-label={view.label} aria-current={activeView.id === view.id ? 'page' : undefined} title={view.label}>
+              <Icon /><span>{view.label}</span>
+            </button>
+          })}
         </nav>
         <div className="sidebar-bottom">
           <button className="profile-button" type="button" onClick={() => selectSection('settings')} aria-label="Open settings">
@@ -530,6 +522,11 @@ export function MosaicDashboard({ liveVoice = false }: { liveVoice?: boolean }) 
             </button>
           </div>
         </header>
+        {!native.floating && mode !== 'focus' && <>
+          <nav className="workspace-subtabs" aria-label={`${activeView.label} workspaces`}>
+            {activeView.tabs.map(tab => <button key={tab.id} type="button" className="feature-button" aria-current={activeSection === tab.id ? 'page' : undefined} onClick={() => selectSection(tab.id)}>{tab.label}</button>)}
+          </nav>
+        </>}
 
         {mode === 'overview' && activeSection === 'overview' && (
           <OverviewScreen assistantState={assistantState} onChangeState={nextAssistantState} onSelectSection={selectSection} agendaConnected={chat.desktop && chat.unlocked && !chat.demo} />
