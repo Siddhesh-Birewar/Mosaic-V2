@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MOSAIC Native Spike",
+  "version": "0.1.0",
+  "identifier": "local.mosaic.native-spike",
+  "build": {
+    "frontendDist": "./error-pages"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": []
+    },
+    "macOSPrivateApi": true
+  },
+  "bundle": {
+    "active": false
+  }
+}

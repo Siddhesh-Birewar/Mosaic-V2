@@ -1,0 +1,51 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.egg-info/
+.DS_Store
+dist/
+build/
+src-tauri/gen/
+src-tauri/target/
+backend/.venv/
+frontend/**/node_modules/
+frontend/**/.next/
+
+# Local speech assets and recordings
+*.wav
+*.aiff
+*.aif
+*.mp3
+*.webm
+*.gguf
+*.ggml
+ggml-*.bin
+voice-models/
+
+*.safetensors
+*.npz
+
+# Owner-managed MCP launch configuration
+.mosaic-mcp.local.json
+
+# Automation scheduler ownership file
+*.automation.lock
+*.backend.lock
+*.audit.log
+*.runtime.log
+*.trace
+audit-dumps/
+runtime-dumps/
+.mosaic-runtime/
+
+# Explicit private Capture session directories
+*.capture/
